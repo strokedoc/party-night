@@ -8,7 +8,7 @@ Group party games for 4–30 people, in one page: **Mafia** (with a step-by-step
 Put it on a laptop or TV everyone can see, go to **Players** and tap **Open a room**. Everyone scans the QR code (or
 types the 4-letter room code), enters their name and appears in the list. Their phone then shows their secret role or
 word, night actions and day votes in Mafia, clues and guesses in Word Spies, and word entry plus the clue-giver's
-words in Fishbowl. Imposter includes desi categories (food, Bollywood, celebrities, places, festivals and weddings).
+words in Fishbowl. Imposter includes desi categories (food, Bollywood, celebrities, places, festivals and weddings), and Word Spies has a desi / Bollywood word board.
 
 Phones are optional: every game also works by passing one device around. Phone rooms send messages through a free
 public relay (MQTT, broker.hivemq.com). Messages are scrambled so they aren't readable at a glance, but they aren't
