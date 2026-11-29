@@ -187,6 +187,9 @@ details.card summary{cursor:pointer;font-weight:700;font-size:17px}
 .name:disabled{opacity:.22;filter:grayscale(1);cursor:not-allowed}
 .name.mine{border-color:var(--play);box-shadow:0 0 0 2px var(--play) inset}
 .lockmsg{text-align:center;color:var(--imp);font-weight:700;margin:6px 0 14px}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;padding:16px}
+.btn-me{background:linear-gradient(135deg,#7c5cff,#b18cff);color:#fff}
+@media (max-width:480px){.top{gap:8px}.top .roompill{padding:6px 8px;font-size:12px;gap:5px}.top .btn-me{padding:7px 9px;font-size:13px}.top .title h2{font-size:22px}.top .crumb{font-size:12px}}
 </style>
 </head>
 <body>
@@ -206,6 +209,19 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pickN = (a, n) => shuffle(a).slice(0, n);
 let players = store.get('players', []);
 const savePlayers = () => store.set('players', players);
+// the player (if any) holding the host device — their secret card is shown under "🤫 My card" instead of tapping their name
+let hostName = store.get('hostName', '');
+if (hostName && !players.includes(hostName)) hostName = '';
+let hostCard = null;
+const isMe = n => !!hostName && n === hostName;
+function setHostName(n) { hostName = n || ''; store.set('hostName', hostName); if (typeof pubRoster === 'function') pubRoster(); }
+function setHostCard(c) { hostCard = c; document.getElementById('mycard')?.remove(); }
+function showMyCard() {
+  if (!hostCard) return;
+  const o = document.createElement('div'); o.id = 'mycard'; o.className = 'overlay';
+  o.innerHTML = `<div class="reveal-wrap">${secretCard(hostCard, hostName)}<button class="btn-lg" id="mchide">🙈 Hide my card</button></div>`;
+  document.body.appendChild(o); o.querySelector('#mchide').onclick = () => o.remove();
+}
 let actions = {};
 let cleanup = [];
 let lastHead = '';
@@ -222,6 +238,7 @@ function view(html, acts, hooks) {
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
+  if (b.dataset.a === 'mycard') return showMyCard();
   const f = actions[b.dataset.a];
   if (f) f(b.dataset.v, b, e);
 });
@@ -231,7 +248,7 @@ function toast(msg) {
 }
 function topBar(title, sub, backAct = 'home', right = '') {
   return `<div class="top"><button class="btn-icon" data-a="${backAct}" aria-label="Back">←</button>
-    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${live() ? `<span class="roompill" title="Room code — join from a phone">${netDot()} 📱 ${net.room}</span>` : ''}${right}</div>`;
+    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${hostCard ? '<button class="btn-sm btn-me" data-a="mycard">🤫 My card</button>' : ''}${live() ? `<span class="roompill" title="Room code — join from a phone">${netDot()} 📱 ${net.room}</span>` : ''}${right}</div>`;
 }
 function stepper(name, desc, val, act, min, max) {
   return `<div class="stepper"><div><div class="nm">${name}</div>${desc ? `<div class="ds">${desc}</div>` : ''}</div>
@@ -352,7 +369,7 @@ function hostClose() {
   net.client = null; net.role = null; net.ids = {}; net.priv = {}; net.last = {};
   setStatus('off'); store.set('roomOpen', false);
 }
-function pubRoster() { if (live()) pub('pub', { roster: players, on: Object.keys(net.ids) }); }
+function pubRoster() { if (live()) pub('pub', { roster: players, on: [...Object.keys(net.ids), ...(hostName ? [hostName] : [])] }); }
 function hostUp(m) {
   if (!m || !m.id) return;
   if (m.t === 'join') {
@@ -361,6 +378,7 @@ function hostUp(m) {
     const ex = players.find(p => p.toLowerCase() === name.toLowerCase());
     const curName = Object.keys(net.ids).find(n => net.ids[n] === m.id) || '';
     const reject = msg => sendId(m.id, { name: curName, reject: msg, rt: Date.now() }, true);
+    if (ex && isMe(ex)) return reject(`${ex} is playing on the host's device. Pick a different name.`);
     if (ex && net.ids[ex] && net.ids[ex] !== m.id) return reject(`${ex} is already playing on another phone. If that's really you, ask the host to remove that name first.`);
     if (curName && curName.toLowerCase() !== name.toLowerCase() && net.priv[m.id]?.card) return reject(`You can't switch names during a game — you're ${curName}.`);
     if (ex) name = ex; else { players.push(name); savePlayers(); }
@@ -596,6 +614,7 @@ const GAMES = [
   { id: 'imp', name: 'Imposter', em: '🎭', c: 'var(--imp)', d: 'Everyone gets the secret word — except the imposter. Talk, bluff, vote.', meta: '4–30 players · 5 min/round' },
 ];
 function home() {
+  setHostCard(null);
   inGame = false;
   view(`<div class="hero"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">Game night for the whole crew</h1>
     <p>Put this on a laptop or TV so everyone can see it. Players can join from their own phones to get secret roles, words and buttons — or just pass one device around.</p></div>
@@ -628,13 +647,15 @@ function roster(next = 'home') {
     const draft = $('#names')?.value || '';
     view(`${topBar('Players', 'Party Night')}
       ${roomPanel()}
+      <div class="card"><div class="row"><div class="grow" style="min-width:220px"><h3>🙋 Who's holding this device?</h3><p class="small" style="margin:4px 0 0">Playing too? Pick your name — your secret card shows here under <b style="color:var(--text)">🤫 My card</b>, no tapping your name.</p></div>
+      <select id="hostme" style="width:auto;min-width:220px"><option value="">Nobody — just running the game</option>${players.map(p => `<option ${p === hostName ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div></div>
       <div class="card"><label class="lbl">Add names here too — one per line, or separated by commas. Paste the whole list at once!</label>
       <textarea id="names" placeholder="Priya\nRahul\nSam, Alex, Jordan">${esc(draft)}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn-p" data-a="add">+ Add</button><span class="grow"></span>
       ${players.length ? '<button class="btn-ghost btn-sm" data-a="clear">Clear all</button>' : ''}</div></div>
       <div class="card"><div class="row" style="margin-bottom:12px"><h3 class="grow">${players.length} player${players.length === 1 ? '' : 's'}${live() ? ` · 📱 ${phoneCount()} on phones` : ''}</h3>
       ${players.length > 1 ? '<button class="btn-sm" data-a="sort">A→Z</button>' : ''}</div>
-      ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${isOn(p) ? '<span class="ph">📱</span>' : ''}${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
+      ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${isOn(p) ? '<span class="ph">📱</span>' : ''}${isMe(p) ? '<span class="ph">🙋</span>' : ''}${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done" ${players.length < 4 ? 'disabled' : ''}>${next === 'home' ? 'Done' : 'Continue →'}</button></div>`, {
       home,
       ...roomActs(render),
@@ -646,11 +667,12 @@ function roster(next = 'home') {
         savePlayers(); pubRoster(); render(); if (raw.length && added < raw.length) toast('Skipped duplicate names');
         setTimeout(() => $('#names')?.focus(), 0);
       },
-      del(i) { const [n] = players.splice(+i, 1); unlink(n); savePlayers(); pubRoster(); render(); },
+      del(i) { const [n] = players.splice(+i, 1); unlink(n); if (isMe(n)) setHostName(''); savePlayers(); pubRoster(); render(); },
       sort() { players.sort((a, b) => a.localeCompare(b)); savePlayers(); pubRoster(); render(); },
-      clear() { if (confirm('Remove all players?')) { players.forEach(unlink); players = []; savePlayers(); pubRoster(); render(); } },
+      clear() { if (confirm('Remove all players?')) { players.forEach(unlink); players = []; setHostName(''); savePlayers(); pubRoster(); render(); } },
       done() { ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup, home })[next](); }
     }, { roster: render });
+    $('#hostme').onchange = e => { setHostName(e.target.value); render(); };
     const ta = $('#names');
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !ta.value.includes('\n')) { e.preventDefault(); actions.add(); } });
   };
@@ -668,25 +690,33 @@ function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone h
     if (!onPhone.has(i) && !seen.has(i) && send(n, { card: cards[ci], view: { v: 'wait', em: '☝️', msg: waitMsg || 'Your secret card is above — tap to peek, then keep it hidden!' } })) onPhone.add(i);
   });
   push();
-  const done = i => seen.has(i) || onPhone.has(i);
+  const mineIdx = () => assign.findIndex(([n]) => isMe(n));
+  const syncMine = () => { const mi = mineIdx(); setHostCard(mi >= 0 ? cards[assign[mi][1]] : null); };
+  syncMine();
+  const done = i => seen.has(i) || onPhone.has(i) || i === mineIdx();
   let reopen = false;
   const list = () => {
     const nDone = assign.filter((_, i) => done(i)).length;
-    const others = assign.length - onPhone.size;
+    const mi = mineIdx();
+    const others = assign.length - onPhone.size - (mi >= 0 ? 1 : 0);
+    const free = assign.filter(([n], i) => !onPhone.has(i) && !seen.has(i));
     view(`${topBar(title, sub, 'back')}
+      ${mi >= 0 ? `<div class="card" style="border-color:var(--play)"><div class="row"><div class="grow"><h3>🤫 Your card, ${esc(hostName)}</h3><p class="small" style="margin:4px 0 0">Tap to peek — make sure nobody's looking. It stays under “🤫 My card” at the top during the game.</p></div><button class="btn-me" data-a="mycard">See my card</button></div></div>`
+        : live() && free.length ? `<div class="card"><h3>🙋 Playing on this device too?</h3><p class="small">Tap your name so your card shows here privately:</p><div class="chips" style="margin-top:8px">${free.map(([n]) => `<button class="chip plain" data-a="iam" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : ''}
       ${onPhone.size ? `<div class="card" style="border-color:var(--good)"><h3>📱 Sent to ${onPhone.size} phone${onPhone.size > 1 ? 's' : ''}</h3><p class="small" style="margin-bottom:0">They tap “See your secret card” on their phone.${others ? ` The other ${others} can use one of the options below.` : ' Everyone is covered!'}</p></div>` : ''}
       ${others ? `<div class="card"><div class="row"><h3 class="grow">${onPhone.size ? 'Everyone else' : 'How should people see their secret?'}</h3>
       <div class="seg"><button class="${mode === 'pass' ? 'on' : ''}" data-a="mode" data-v="pass">🤲 Pass this device</button><button class="${mode === 'phones' ? 'on' : ''}" data-a="mode" data-v="phones">🔗 Link / QR</button></div></div></div>
       ${mode === 'pass' ? `<div class="card"><p style="margin-top:0">Hand the device around. Each person taps <b>their own name</b>, peeks, then hides it and passes it on.</p>
         ${reopen ? '<div class="lockmsg">🔓 Tap the name to re-open (just once)</div>' : ''}
-        <div class="names">${assign.map(([n], i) => `<button class="name ${done(i) ? 'done' : ''}" data-a="pick" data-v="${i}" ${done(i) && !(reopen && seen.has(i)) ? 'disabled' : ''}>${onPhone.has(i) ? '📱 ' : ''}${esc(n)}</button>`).join('')}</div>
+        <div class="names">${assign.map(([n], i) => `<button class="name ${done(i) ? 'done' : ''}" data-a="pick" data-v="${i}" ${done(i) && !(reopen && seen.has(i)) ? 'disabled' : ''}>${onPhone.has(i) ? '📱 ' : i === mi ? '🙋 ' : ''}${esc(n)}</button>`).join('')}</div>
         <p class="small center" style="margin-top:14px">${nDone} of ${assign.length} covered · names lock once seen 🔒</p>
         ${seen.size ? `<div class="row center"><button class="btn-ghost btn-sm" data-a="reopen">${reopen ? 'Cancel' : '🔓 Someone forgot? Re-open a name'}</button></div>` : ''}</div>`
         : `<div class="card">${shareBlock(url, 'Scan to see your secret')}</div>`}` : ''}
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done">${doneLabel}</button></div>`, {
       back, ...shareActs(url),
+      iam(n) { if (!confirm(`Are you ${n}? Your card will show on this device.`)) return; setHostName(n); syncMine(); list(); },
       mode(m) { mode = m; store.set('revealMode', m); list(); },
-      pick(i) { i = +i; if (onPhone.has(i) || (seen.has(i) && !reopen)) return; reopen = false; one(i); },
+      pick(i) { i = +i; if (onPhone.has(i) || i === mineIdx() || (seen.has(i) && !reopen)) return; reopen = false; one(i); },
       reopen() { if (reopen) { reopen = false; return list(); } if (confirm('Only for someone who forgot their card. Re-open one name?')) { reopen = true; list(); } },
       done() { if (others && mode === 'pass' && nDone < assign.length && !confirm(`Only ${nDone} of ${assign.length} people have their card. Continue anyway?`)) return; onDone(); }
     }, { roster() { push(); list(); } });
@@ -750,6 +780,7 @@ const ROLES = {
 };
 let mafia = store.get('mafiaCfg', { narrator: '', mafia: 0, doctor: 1, detective: 1, jester: 0, reveal: true, dayTime: 180 });
 function mafiaSetup() {
+  setHostCard(null);
   inGame = false;
   const pool = players.filter(p => p !== mafia.narrator);
   if (mafia.narrator && !players.includes(mafia.narrator)) mafia.narrator = '';
@@ -999,6 +1030,7 @@ function teamEditor(teams, colors, labels, opts = {}) {
     <button data-a="move" data-v="${ti}:${pi}" title="Move to next team">⇄</button></div>`).join('')}</div>`).join('')}</div>`;
 }
 function spiesSetup() {
+  setHostCard(null);
   inGame = false;
   let sm = [];
   const draw = () => {
@@ -1124,6 +1156,7 @@ const ROUNDS = [
   { n: 'Act it out', em: '🤸', r: 'No words, no sounds — charades only!' },
 ];
 function fishSetup() {
+  setHostCard(null);
   inGame = false;
   const draw = () => {
     const teams = syncTeams(fishCfg.teams);
@@ -1357,6 +1390,7 @@ function fishPlay(teams, words) {
 /* ============ IMPOSTER ============ */
 let impCfg = store.get('impCfg', { n: 1, cat: 'Random', hint: true, secs: 180 });
 function impSetup() {
+  setHostCard(null);
   inGame = false;
   const maxImp = Math.max(1, Math.floor(players.length / 4));
   impCfg.n = Math.min(impCfg.n, maxImp);
