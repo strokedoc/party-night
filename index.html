@@ -184,6 +184,9 @@ details.card summary{cursor:pointer;font-weight:700;font-size:17px}
 .votes{font-size:13px;color:var(--imp);font-weight:800;margin-left:6px;white-space:nowrap}
 .cluebig{font-size:clamp(22px,3.6vw,36px);font-weight:800;letter-spacing:.04em;color:var(--text)}
 .phone .board{max-width:none}
+.name:disabled{opacity:.22;filter:grayscale(1);cursor:not-allowed}
+.name.mine{border-color:var(--play);box-shadow:0 0 0 2px var(--play) inset}
+.lockmsg{text-align:center;color:var(--imp);font-weight:700;margin:6px 0 14px}
 </style>
 </head>
 <body>
@@ -356,12 +359,16 @@ function hostUp(m) {
     let name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
     if (!name) return;
     const ex = players.find(p => p.toLowerCase() === name.toLowerCase());
+    const curName = Object.keys(net.ids).find(n => net.ids[n] === m.id) || '';
+    const reject = msg => sendId(m.id, { name: curName, reject: msg, rt: Date.now() }, true);
+    if (ex && net.ids[ex] && net.ids[ex] !== m.id) return reject(`${ex} is already playing on another phone. If that's really you, ask the host to remove that name first.`);
+    if (curName && curName.toLowerCase() !== name.toLowerCase() && net.priv[m.id]?.card) return reject(`You can't switch names during a game — you're ${curName}.`);
     if (ex) name = ex; else { players.push(name); savePlayers(); }
     for (const [n, i] of Object.entries(net.ids)) if (i === m.id && n !== name) delete net.ids[n];
     const isNew = net.ids[name] !== m.id;
     net.ids[name] = m.id; store.set('ids_' + net.room, net.ids);
     const p = net.priv[m.id];
-    sendId(m.id, { name, kicked: false, card: p?.card ?? null, view: p?.view ?? { v: 'wait' } }, true);
+    sendId(m.id, { name, kicked: false, reject: undefined, card: p?.card ?? null, view: p?.view ?? { v: 'wait' } }, true);
     pubRoster();
     if (isNew) { toast(`📱 ${name} joined`); net.hooks.roster?.(); }
   } else if (m.t === 'act') {
@@ -376,7 +383,7 @@ function sendId(id, patch, force) {
   net.priv[id] = cur; net.last[id] = s;
   pub('p/' + id, cur);
 }
-function send(name, patch) { const id = live() && net.ids[name]; if (!id) return false; sendId(id, { name, ...patch }); return true; }
+function send(name, patch) { const id = live() && net.ids[name]; if (!id) return false; sendId(id, { name, reject: undefined, ...patch }); return true; }
 function sendAll(fn) { if (!live()) return; Object.keys(net.ids).forEach(n => { const p = fn(n); if (p) send(n, p); }); }
 function unlink(name) {
   const id = net.ids[name]; if (!id) return;
@@ -451,6 +458,11 @@ function phoneMsg(topic, m) {
       if (ph.mine && !ph.mine.kicked) toast('The host removed you from the list');
       ph.mine = null; me.name = ''; saveMe(); return phoneJoinScreen();
     }
+    if (m.reject && m.rt !== store.get('rt_' + net.room)) {
+      store.set('rt_' + net.room, m.rt); alert(m.reject);
+      me.name = m.name || ''; saveMe();
+      if (!me.name) { ph.mine = null; return phoneJoinScreen(); }
+    }
     ph.mine = m;
     if (m.name && m.name !== me.name) { me.name = m.name; saveMe(); }
     phoneRender();
@@ -484,7 +496,7 @@ function phoneRender(force) {
   clearInterval(ph.tick);
   const v = (m && m.view) || { v: 'wait', em: '⏳', msg: m ? undefined : 'Joining… make sure the big screen has the room open.' };
   const acts = {
-    rename() { me.name = ''; saveMe(); phoneJoinScreen(); },
+    rename() { if (ph.mine?.card) return; me.name = ''; saveMe(); phoneJoinScreen(); },
     card() { ph.cardShown = !ph.cardShown; phoneRender(true); }
   };
   let body = '';
@@ -542,7 +554,7 @@ function phoneRender(force) {
       cl() { const word = $('#clue').value.trim(); if (!word || /\s/.test(word)) return toast('One word only!'); ph.draft.cn = $('#cn').value; pubAct({ a: 'clue', word, n: +$('#cn').value }); ph.draft.clue = ''; toast('Clue sent'); }
     });
   }
-  view(`<div class="phone"><div class="phead">${netDot()}<div class="who"><span class="small">Room ${esc(net.room)}</span><b>${esc(me.name)}</b></div><button class="btn-sm btn-ghost" data-a="rename">Change name</button></div>
+  view(`<div class="phone"><div class="phead">${netDot()}<div class="who"><span class="small">Room ${esc(net.room)}</span><b>${esc(me.name)}</b></div>${m?.card ? '<span class="tag">🔒</span>' : '<button class="btn-sm btn-ghost" data-a="rename">Change name</button>'}</div>
     ${m?.card ? `<div class="cardbox">${ph.cardShown ? `<div class="center">${secretCard(m.card, me.name)}</div><button style="width:100%;margin-top:10px" data-a="card">🙈 Hide my card</button>`
       : `<button class="btn-lg" style="width:100%;background:var(--card2);border:2px dashed var(--play)" data-a="card">🤫 Tap to see your secret card</button>`}</div>` : ''}
     ${body}</div>`, acts);
@@ -653,10 +665,11 @@ function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone h
   const onPhone = new Set();
   const url = baseUrl().replace(/\?.*$/, '') + '#v=' + enc({ t: title, c: cards, a: assign });
   const push = () => assign.forEach(([n, ci], i) => {
-    if (!onPhone.has(i) && send(n, { card: cards[ci], view: { v: 'wait', em: '☝️', msg: waitMsg || 'Your secret card is above — tap to peek, then keep it hidden!' } })) onPhone.add(i);
+    if (!onPhone.has(i) && !seen.has(i) && send(n, { card: cards[ci], view: { v: 'wait', em: '☝️', msg: waitMsg || 'Your secret card is above — tap to peek, then keep it hidden!' } })) onPhone.add(i);
   });
   push();
   const done = i => seen.has(i) || onPhone.has(i);
+  let reopen = false;
   const list = () => {
     const nDone = assign.filter((_, i) => done(i)).length;
     const others = assign.length - onPhone.size;
@@ -665,13 +678,16 @@ function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone h
       ${others ? `<div class="card"><div class="row"><h3 class="grow">${onPhone.size ? 'Everyone else' : 'How should people see their secret?'}</h3>
       <div class="seg"><button class="${mode === 'pass' ? 'on' : ''}" data-a="mode" data-v="pass">🤲 Pass this device</button><button class="${mode === 'phones' ? 'on' : ''}" data-a="mode" data-v="phones">🔗 Link / QR</button></div></div></div>
       ${mode === 'pass' ? `<div class="card"><p style="margin-top:0">Hand the device around. Each person taps <b>their own name</b>, peeks, then hides it and passes it on.</p>
-        <div class="names">${assign.map(([n], i) => `<button class="name ${done(i) ? 'done' : ''}" data-a="pick" data-v="${i}">${onPhone.has(i) ? '📱 ' : ''}${esc(n)}</button>`).join('')}</div>
-        <p class="small center" style="margin-top:14px">${nDone} of ${assign.length} covered</p></div>`
+        ${reopen ? '<div class="lockmsg">🔓 Tap the name to re-open (just once)</div>' : ''}
+        <div class="names">${assign.map(([n], i) => `<button class="name ${done(i) ? 'done' : ''}" data-a="pick" data-v="${i}" ${done(i) && !(reopen && seen.has(i)) ? 'disabled' : ''}>${onPhone.has(i) ? '📱 ' : ''}${esc(n)}</button>`).join('')}</div>
+        <p class="small center" style="margin-top:14px">${nDone} of ${assign.length} covered · names lock once seen 🔒</p>
+        ${seen.size ? `<div class="row center"><button class="btn-ghost btn-sm" data-a="reopen">${reopen ? 'Cancel' : '🔓 Someone forgot? Re-open a name'}</button></div>` : ''}</div>`
         : `<div class="card">${shareBlock(url, 'Scan to see your secret')}</div>`}` : ''}
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done">${doneLabel}</button></div>`, {
       back, ...shareActs(url),
       mode(m) { mode = m; store.set('revealMode', m); list(); },
-      pick(i) { one(+i); },
+      pick(i) { i = +i; if (onPhone.has(i) || (seen.has(i) && !reopen)) return; reopen = false; one(i); },
+      reopen() { if (reopen) { reopen = false; return list(); } if (confirm('Only for someone who forgot their card. Re-open one name?')) { reopen = true; list(); } },
       done() { if (others && mode === 'pass' && nDone < assign.length && !confirm(`Only ${nDone} of ${assign.length} people have their card. Continue anyway?`)) return; onDone(); }
     }, { roster() { push(); list(); } });
   };
@@ -698,17 +714,23 @@ function secretCard(c, name) {
 function playerLink(data) {
   if (data.k) return spyKeyView(data);
   const names = data.a;
-  const pickScreen = () => view(`<div class="hero center"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">${esc(data.t)}</h1><p style="margin:10px auto">Tap <b>your</b> name to see your secret.</p></div>
-    <div class="names">${names.map(([n], i) => `<button class="name" data-a="pick" data-v="${i}">${esc(n)}</button>`).join('')}</div>
+  // once this phone has opened a card, it is locked to that name: every other name is greyed out
+  const lockKey = 'lk_' + location.hash.slice(-40);
+  let mine = store.get(lockKey, null);
+  const pickScreen = () => view(`<div class="hero center"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">${esc(data.t)}</h1><p style="margin:10px auto">${mine === null ? 'Tap <b>your</b> name to see your secret.' : 'Tap your name to see your card again.'}</p></div>
+    ${mine !== null ? `<div class="lockmsg">🔒 This phone is locked to ${esc(names[mine][0])}</div>` : ''}
+    <div class="names">${names.map(([n], i) => `<button class="name ${mine === i ? 'mine' : ''}" data-a="pick" data-v="${i}" ${mine !== null && mine !== i ? 'disabled' : ''}>${esc(n)}</button>`).join('')}</div>
     <div class="foot"><button class="btn-ghost btn-sm" data-a="exit">Open the full app</button></div>`, {
     pick(i) {
+      if (mine !== null && mine !== +i) return;
       const [n, ci] = names[+i];
-      view(`<div class="reveal-wrap"><h2>Are you ${esc(n)}?</h2><p>Make sure nobody can see your screen.</p><button class="btn-p btn-lg" data-a="show">Yes, show me</button><button class="btn-ghost" data-a="back">No, go back</button></div>`, {
+      view(`<div class="reveal-wrap"><h2>Are you ${esc(n)}?</h2><p>${mine === null ? 'This phone will be locked to you — you won’t be able to open anyone else’s card.' : 'Make sure nobody can see your screen.'}</p><button class="btn-p btn-lg" data-a="show">Yes, show me</button><button class="btn-ghost" data-a="back">No, go back</button></div>`, {
         back: pickScreen,
         show() {
+          mine = +i; store.set(lockKey, mine);
           let hidden = false;
           const draw = () => view(`<div class="reveal-wrap">${hidden ? `<div class="secret"><div class="em">🙈</div><div class="big">Hidden</div><div class="desc">Tap below to peek again.</div></div><button class="btn-p btn-lg" data-a="t">👀 Show again</button>`
-            : `${secretCard(data.c[ci], n)}<button class="btn-lg" data-a="t">🙈 Hide</button>`}<button class="btn-ghost btn-sm" data-a="back">Wrong name? Go back</button></div>`, { t() { hidden = !hidden; draw(); }, back: pickScreen });
+            : `${secretCard(data.c[ci], n)}<button class="btn-lg" data-a="t">🙈 Hide</button>`}</div>`, { t() { hidden = !hidden; draw(); } });
           draw();
         }
       });
