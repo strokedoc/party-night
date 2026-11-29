@@ -170,6 +170,20 @@ label.lbl{display:block;font-size:14px;color:var(--mute);margin:0 0 6px;font-wei
 .rules b{color:var(--text)}
 details.card summary{cursor:pointer;font-weight:700;font-size:17px}
 .foot{margin-top:30px;text-align:center;color:var(--dim);font-size:13px}
+.roompill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--card2);font-weight:800;font-size:15px;white-space:nowrap;color:var(--text)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dim);display:inline-block;flex:none}
+.dot.on{background:var(--good);box-shadow:0 0 8px var(--good)}
+.dot.connecting{background:var(--imp)}
+.code{font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:.12em;color:var(--play);line-height:1}
+.chip .ph{font-size:13px}
+.phone{max-width:560px;margin:0 auto}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.phead .who{flex:1;min-width:0}
+.phead .who b{font-size:20px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardbox{margin-bottom:14px}
+.votes{font-size:13px;color:var(--imp);font-weight:800;margin-left:6px;white-space:nowrap}
+.cluebig{font-size:clamp(22px,3.6vw,36px);font-weight:800;letter-spacing:.04em;color:var(--text)}
+.phone .board{max-width:none}
 </style>
 </head>
 <body>
@@ -191,11 +205,16 @@ let players = store.get('players', []);
 const savePlayers = () => store.set('players', players);
 let actions = {};
 let cleanup = [];
-function view(html, acts) {
+let lastHead = '';
+function view(html, acts, hooks) {
   cleanup.forEach(f => { try { f(); } catch {} }); cleanup = [];
   actions = acts || {};
+  if (typeof net !== 'undefined') net.hooks = hooks || {};
+  const head = html.slice(0, 160);
+  const y = window.scrollY;
   app.innerHTML = html;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, head === lastHead ? y : 0);
+  lastHead = head;
 }
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
@@ -209,7 +228,7 @@ function toast(msg) {
 }
 function topBar(title, sub, backAct = 'home', right = '') {
   return `<div class="top"><button class="btn-icon" data-a="${backAct}" aria-label="Back">←</button>
-    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${right}</div>`;
+    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${live() ? `<span class="roompill" title="Room code — join from a phone">${netDot()} 📱 ${net.room}</span>` : ''}${right}</div>`;
 }
 function stepper(name, desc, val, act, min, max) {
   return `<div class="stepper"><div><div class="nm">${name}</div>${desc ? `<div class="ds">${desc}</div>` : ''}</div>
@@ -250,15 +269,10 @@ function dec(str) {
 }
 const baseUrl = () => location.href.split('#')[0];
 function shareBlock(url, label) {
-  setTimeout(() => {
-    const el = document.getElementById('qr');
-    if (!el) return;
-    if (window.QRCode) { try { new QRCode(el, { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.L }); return; } catch {} }
-    el.parentElement.style.display = 'none';
-  }, 30);
+  drawQR(url);
   return `<div class="share"><div class="qr"><div id="qr"></div></div>
     <div class="stack"><h3>${label}</h3>
-    <p class="small">Scan the QR code with a phone camera, or send the link to your group chat. Each person opens it, taps their own name and sees only their card. Honour system — don't peek at others!</p>
+    <p class="small">Works without a room: scan the QR code with a phone camera, or send the link to your group chat. Each person opens it, taps their own name and sees only their card. Honour system — don't peek at others!</p>
     <div class="link">${esc(url)}</div>
     <div class="row"><button class="btn-sm" data-a="copy">📋 Copy link</button>${navigator.share ? '<button class="btn-sm" data-a="nshare">📤 Share…</button>' : ''}</div></div></div>`;
 }
@@ -267,6 +281,271 @@ function shareActs(url) {
     copy() { navigator.clipboard?.writeText(url).then(() => toast('Link copied'), () => prompt('Copy this link:', url)); },
     nshare() { navigator.share({ title: 'Party Night', url }).catch(() => {}); }
   };
+}
+
+function drawQR(url) {
+  setTimeout(() => {
+    const el = document.getElementById('qr');
+    if (!el) return;
+    if (window.QRCode) { try { el.innerHTML = ''; new QRCode(el, { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.L }); return; } catch {} }
+    el.parentElement.style.display = 'none';
+  }, 30);
+}
+
+/* ============ live room: phones join through a free public MQTT relay ============ */
+// The big screen (host) is in charge of the game. Phones send "join" and "act" messages up;
+// the host sends each phone its own private state (secret card + what to show). Nothing is stored on a server
+// beyond the latest message per topic, and messages are lightly scrambled.
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+const QS = new URLSearchParams(location.search);
+const net = { role: null, room: null, b: 0, client: null, status: 'off', ids: {}, priv: {}, last: {}, hooks: {}, onConnect: null };
+const brokerUrl = () => QS.get('broker') || BROKERS[net.b] || BROKERS[0];
+const T = s => `partynight/v1/${net.room}/${s}`;
+const rid = () => Math.random().toString(36).slice(2, 12);
+const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rand(24)]).join('');
+const joinUrl = () => baseUrl() + '#join=' + net.room + (net.b ? '&b=' + net.b : '');
+function loadMqtt() {
+  if (window.mqtt) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('no mqtt')); document.head.appendChild(s);
+  });
+}
+function connect(onMsg) {
+  return loadMqtt().then(() => new Promise((res, rej) => {
+    try { net.client?.end(true); } catch {}
+    const c = mqtt.connect(brokerUrl(), { clientId: 'pn_' + rid(), clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
+    net.client = c; setStatus('connecting');
+    let done = false;
+    c.on('connect', () => { setStatus('on'); if (!done) { done = true; res(); } else net.onConnect?.(); });
+    c.on('reconnect', () => setStatus('connecting'));
+    c.on('offline', () => setStatus('off'));
+    c.on('error', e => console.warn('relay', e));
+    c.on('message', (topic, buf) => { let m; try { m = dec(buf.toString()); } catch { return; } onMsg(topic, m); });
+    setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch {} setStatus('off'); rej(new Error('timeout')); } }, 12000);
+  }));
+}
+function setStatus(s) { net.status = s; document.querySelectorAll('.dot[data-net]').forEach(d => d.className = 'dot ' + s); }
+const netDot = () => `<span class="dot ${net.status}" data-net></span>`;
+function pub(topic, obj, retain = true) { net.client?.publish(T(topic), enc(obj), { qos: 1, retain }); }
+
+/* ---- host side ---- */
+const live = () => net.role === 'host' && !!net.client;
+const isOn = name => live() && !!net.ids[name];
+const phoneCount = () => live() ? players.filter(p => net.ids[p]).length : 0;
+async function hostOpen(fresh) {
+  net.role = 'host';
+  net.room = (!fresh && store.get('room')) || newCode();
+  net.b = store.get('broker', 0);
+  net.ids = fresh ? {} : store.get('ids_' + net.room, {});
+  net.priv = {}; net.last = {};
+  store.set('room', net.room); store.set('roomOpen', true);
+  await connect((topic, m) => { if (topic === T('up')) hostUp(m); });
+  net.client.subscribe(T('up'), { qos: 1 });
+  pubRoster();
+}
+function hostClose() {
+  try { net.client?.end(true); } catch {}
+  net.client = null; net.role = null; net.ids = {}; net.priv = {}; net.last = {};
+  setStatus('off'); store.set('roomOpen', false);
+}
+function pubRoster() { if (live()) pub('pub', { roster: players, on: Object.keys(net.ids) }); }
+function hostUp(m) {
+  if (!m || !m.id) return;
+  if (m.t === 'join') {
+    let name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (!name) return;
+    const ex = players.find(p => p.toLowerCase() === name.toLowerCase());
+    if (ex) name = ex; else { players.push(name); savePlayers(); }
+    for (const [n, i] of Object.entries(net.ids)) if (i === m.id && n !== name) delete net.ids[n];
+    const isNew = net.ids[name] !== m.id;
+    net.ids[name] = m.id; store.set('ids_' + net.room, net.ids);
+    const p = net.priv[m.id];
+    sendId(m.id, { name, kicked: false, card: p?.card ?? null, view: p?.view ?? { v: 'wait' } }, true);
+    pubRoster();
+    if (isNew) { toast(`📱 ${name} joined`); net.hooks.roster?.(); }
+  } else if (m.t === 'act') {
+    const name = Object.keys(net.ids).find(n => net.ids[n] === m.id);
+    if (name && net.hooks.act) net.hooks.act(name, m);
+  }
+}
+function sendId(id, patch, force) {
+  const cur = { ...(net.priv[id] || {}), ...patch };
+  const s = JSON.stringify(cur);
+  if (!force && net.last[id] === s) return;
+  net.priv[id] = cur; net.last[id] = s;
+  pub('p/' + id, cur);
+}
+function send(name, patch) { const id = live() && net.ids[name]; if (!id) return false; sendId(id, { name, ...patch }); return true; }
+function sendAll(fn) { if (!live()) return; Object.keys(net.ids).forEach(n => { const p = fn(n); if (p) send(n, p); }); }
+function unlink(name) {
+  const id = net.ids[name]; if (!id) return;
+  sendId(id, { kicked: true, card: null, view: null }, true);
+  delete net.ids[name]; store.set('ids_' + net.room, net.ids); pubRoster();
+}
+function roomPanel() {
+  if (!live()) return `<div class="card"><div class="row"><div class="grow" style="min-width:220px"><h3>📱 Let everyone join from their own phone</h3>
+    <p class="small" style="margin-bottom:0">Open a room: people scan a QR code, type their name and pop up in this list. Their phone then shows their secret role or word, lets them vote, type Fishbowl words, give Word Spies clues and more. Optional — everything still works on one device.</p></div>
+    <button class="btn-p" data-a="openroom">Open a room</button></div></div>`;
+  drawQR(joinUrl());
+  return `<div class="card"><div class="share"><div class="qr"><div id="qr"></div></div><div class="stack">
+    <div class="row">${netDot()}<span class="small">${net.status === 'on' ? 'Room is live' : 'Connecting…'}</span></div>
+    <div><div class="small">Room code</div><div class="code">${net.room}</div></div>
+    <p class="small" style="margin:0">Scan the QR code, or open <b style="color:var(--text)">${esc(baseUrl().replace(/^https?:\/\//, '').replace(/\?.*$/, ''))}</b> and tap “Join with a room code”. 📱 ${phoneCount()} phone${phoneCount() === 1 ? '' : 's'} connected.</p>
+    <div class="row"><button class="btn-sm" data-a="copyjoin">📋 Copy join link</button><button class="btn-sm btn-ghost" data-a="newroom">New code</button><button class="btn-sm btn-ghost" data-a="closeroom">Close room</button></div></div></div></div>`;
+}
+function roomActs(rerender) {
+  return {
+    copyjoin() { const u = joinUrl(); navigator.clipboard?.writeText(u).then(() => toast('Join link copied'), () => prompt('Copy this link:', u)); },
+    async openroom(_, b) {
+      b.disabled = true; b.textContent = 'Connecting…';
+      try { await hostOpen(); } catch { hostClose(); toast('Could not connect — check the internet'); }
+      rerender();
+    },
+    async newroom() {
+      if (!confirm('Make a new room code? Phones will need to join again.')) return;
+      hostClose();
+      try { await hostOpen(true); } catch { hostClose(); toast('Could not connect'); }
+      rerender();
+    },
+    closeroom() { if (confirm('Close the room? Phones will disconnect.')) { hostClose(); rerender(); } }
+  };
+}
+
+/* ---- phone side ---- */
+const me = { id: null, name: '' };
+const ph = { mine: null, pub: null, cardShown: false, lastKey: '', lastCard: '', pend: -1, tick: null, draft: {}, recv: 0, sent: false };
+const saveMe = () => store.set('me_' + net.room, { id: me.id, name: me.name });
+app.addEventListener('input', e => { if (net.role === 'phone' && e.target.id) ph.draft[e.target.id] = e.target.value; });
+function pubAct(o) { pub('up', { t: 'act', id: me.id, ...o }, false); try { navigator.vibrate?.(25); } catch {} }
+function sendJoin() { if (me.name) pub('up', { t: 'join', id: me.id, name: me.name }, false); }
+async function phoneJoin(code, b) {
+  hostClose();
+  net.role = 'phone'; net.room = code.toUpperCase(); net.b = +b || 0;
+  const saved = store.get('me_' + net.room, null);
+  me.id = saved?.id || rid(); me.name = saved?.name || ''; saveMe();
+  ph.mine = null; ph.lastKey = '';
+  inGame = true; keepAwake();
+  view(`<div class="phone reveal-wrap"><div class="tag">Room</div><div class="code">${esc(net.room)}</div><p>Connecting…</p></div>`);
+  try {
+    await connect(phoneMsg);
+    net.client.subscribe([T('pub'), T('p/' + me.id)], { qos: 1 });
+  } catch {
+    view(`<div class="phone reveal-wrap"><div class="em" style="font-size:60px">📡</div><h2>Couldn't connect</h2><p>Check your internet connection and try again.</p>
+      <button class="btn-p btn-lg" data-a="retry">Try again</button><button class="btn-ghost" data-a="home">Back</button></div>`, { retry: () => phoneJoin(code, b), home: leavePhone });
+    return;
+  }
+  net.onConnect = sendJoin;
+  sendJoin();
+  phoneRender(true);
+}
+function leavePhone() { try { net.client?.end(true); } catch {} net.client = null; net.role = null; inGame = false; history.replaceState(null, '', baseUrl()); home(); }
+function phoneMsg(topic, m) {
+  if (topic === T('pub')) {
+    ph.pub = m;
+    if (!me.name && document.activeElement?.id !== 'myname') phoneJoinScreen();
+    return;
+  }
+  if (topic === T('p/' + me.id)) {
+    if (m.kicked) {
+      if (ph.mine && !ph.mine.kicked) toast('The host removed you from the list');
+      ph.mine = null; me.name = ''; saveMe(); return phoneJoinScreen();
+    }
+    ph.mine = m;
+    if (m.name && m.name !== me.name) { me.name = m.name; saveMe(); }
+    phoneRender();
+  }
+}
+function phoneJoinScreen() {
+  const taken = new Set(ph.pub?.on || []);
+  const free = (ph.pub?.roster || []).filter(n => !taken.has(n));
+  view(`<div class="phone"><div class="hero center"><div class="tag">🎉 Party Night · Room ${esc(net.room)}</div><h1 style="margin-top:12px">What's your name?</h1></div>
+    <div class="card"><input id="myname" maxlength="24" placeholder="Your name" autocomplete="off" autocapitalize="words" value="${esc(ph.draft.myname || '')}">
+    <button class="btn-p btn-lg" style="width:100%;margin-top:12px" data-a="join">Join the game →</button></div>
+    ${free.length ? `<div class="card"><p style="margin-top:0">Already on the list? Tap your name:</p><div class="chips">${free.map(n => `<button class="chip plain" data-a="claim" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : ''}
+    <div class="row center" style="margin-top:10px">${netDot()}<span class="small">${net.status === 'on' ? 'Connected' : 'Connecting…'}</span><button class="btn-sm btn-ghost" data-a="leave">Leave</button></div></div>`, {
+    join() { const n = $('#myname').value.trim(); if (!n) return toast('Type your name first'); doJoin(n); },
+    claim: doJoin, leave: leavePhone
+  });
+  $('#myname').addEventListener('keydown', e => { if (e.key === 'Enter') actions.join(); });
+  function doJoin(n) { me.name = n.slice(0, 24); saveMe(); ph.mine = null; ph.lastKey = ''; ph.draft = {}; sendJoin(); phoneRender(true); }
+}
+const KEYC = { r: 'red', b: 'blue', n: 'neutral', x: 'black' };
+function phoneRender(force) {
+  if (net.role !== 'phone') return;
+  if (!me.name) return phoneJoinScreen();
+  const m = ph.mine;
+  const cardJ = JSON.stringify(m?.card || null);
+  if (cardJ !== ph.lastCard) { ph.cardShown = false; ph.lastCard = cardJ; }
+  const key = JSON.stringify([m?.card, m?.view, ph.cardShown, me.name]);
+  if (!force && key === ph.lastKey) return;
+  if (key !== ph.lastKey) { ph.recv = Date.now(); ph.sent = false; }
+  ph.lastKey = key;
+  clearInterval(ph.tick);
+  const v = (m && m.view) || { v: 'wait', em: '⏳', msg: m ? undefined : 'Joining… make sure the big screen has the room open.' };
+  const acts = {
+    rename() { me.name = ''; saveMe(); phoneJoinScreen(); },
+    card() { ph.cardShown = !ph.cardShown; phoneRender(true); }
+  };
+  let body = '';
+  const R = (o) => Object.assign(acts, o);
+  if (v.v === 'wait') body = `<div class="reveal-wrap" style="min-height:38vh"><div style="font-size:64px">${v.em || '👀'}</div><h2>${esc(v.msg || "You're in! Watch the big screen.")}</h2></div>`;
+  else if (v.v === 'info') body = `<div class="reveal-wrap" style="min-height:38vh">${secretCard({ em: v.em, big: v.big, desc: v.desc, c: v.c })}</div>`;
+  else if (v.v === 'pick') {
+    body = `<div class="card" style="--c:${v.c || 'var(--play)'}"><h2>${esc(v.title)}</h2>${v.desc ? `<p>${esc(v.desc)}</p>` : ''}
+      <div class="pick" style="--c:${v.c || 'var(--play)'};margin-top:10px">${v.opts.map(o => `<button class="${o === v.sel ? 'on' : ''}" data-a="pk" data-v="${esc(o)}">${o === '—' ? '🤷 No one' : esc(o)}</button>`).join('')}</div>
+      ${v.sel != null ? `<p class="center" style="margin-top:12px">✅ You chose <b style="color:var(--text)">${v.sel === '—' ? 'No one' : esc(v.sel)}</b>${v.lock ? '' : ' — tap another to change'}</p>` : ''}
+      ${v.note ? `<div class="banner" style="margin-top:12px;font-size:24px;background:var(--bg2)">${esc(v.note)}</div>` : ''}</div>`;
+    R({ pk(val) { pubAct({ a: 'pick', k: v.k, val }); v.sel = val; m.view = v; phoneRender(true); } });
+  } else if (v.v === 'words') {
+    body = `<div class="card"><h2>🐟 Add ${v.n} word${v.n > 1 ? 's' : ''} to the bowl</h2><p>Famous people, movies, things, actions, inside jokes… Keep it secret!</p>
+      <div class="stack" style="margin-top:10px">${Array.from({ length: v.n }, (_, i) => `<input id="fw${i}" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Word or phrase ${i + 1}" value="${esc(ph.draft['fw' + i] || '')}">`).join('')}</div>
+      <button class="btn-p btn-lg" style="width:100%;margin-top:12px" data-a="sw" ${ph.sent ? 'disabled' : ''}>${ph.sent ? 'Sending…' : '🐟 Drop in the bowl'}</button></div>`;
+    R({ sw() {
+      const words = Array.from({ length: v.n }, (_, i) => $('#fw' + i).value.trim()).filter(Boolean);
+      if (words.length < v.n) return toast(`Please fill in all ${v.n}`);
+      ph.sent = true; pubAct({ a: 'words', words }); $('[data-a=sw]').disabled = true; $('[data-a=sw]').textContent = 'Sending…';
+    } });
+  } else if (v.v === 'giver') {
+    if (!v.started) {
+      body = `<div class="reveal-wrap" style="min-height:50vh"><div class="tag" style="background:${v.c};color:#fff">${esc(v.team)} team</div><h1>You're up!</h1>
+        <p style="font-size:19px">${v.em} <b style="color:var(--text)">${esc(v.round)}:</b> ${esc(v.rule)}</p>
+        <p>${v.paper ? 'Grab slips from the bowl when you start.' : 'The words will appear here — only you can see them.'}</p>
+        <button class="btn-g btn-lg" data-a="st">▶ Start ${v.secs}s</button></div>`;
+      R({ st(_, b) { b.disabled = true; pubAct({ a: 'start' }); } });
+    } else {
+      const end = ph.recv + v.left;
+      body = `<div class="row"><span class="tag" style="background:${v.c};color:#fff">${esc(v.team)}</span><span class="tag">${v.em} ${esc(v.round)}</span><span class="grow"></span><span class="tag">+${v.got}</span></div>
+        <div class="reveal-wrap" style="min-height:46vh"><div class="timer" id="ptm">${Math.max(0, Math.ceil((end - Date.now()) / 1000))}</div>
+        ${v.paper ? '<p style="font-size:20px">Pull slips from the bowl!</p>' : `<div class="word" style="font-size:clamp(34px,11vw,64px)">${esc(v.word)}</div><p class="small">🐟 ${v.bowl} more in the bowl</p>`}</div>
+        <div class="row center">${v.paper ? '' : '<button class="btn-lg" data-a="sk" style="flex:1">⏭ Skip</button>'}<button class="btn-g btn-lg" data-a="gt" style="flex:2">✅ Got it!</button></div>`;
+      R({ gt(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'got', w: v.word }); }, sk(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'skip', w: v.word }); } });
+      ph.tick = setInterval(() => { const el = $('#ptm'); if (!el) return clearInterval(ph.tick); const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = s; el.classList.toggle('low', s <= 10); }, 250);
+    }
+  } else if (v.v === 'key' || v.v === 'board') {
+    const isKey = v.v === 'key', tn = t => t === 'red' ? '🔴 Red' : '🔵 Blue';
+    const head = v.over ? `<h2 class="center">${esc(v.over)}</h2>` : `<h2 class="center" style="color:var(--${v.turn})">${tn(v.turn)} team's turn</h2>
+      ${v.clue && v.clue.team === v.turn ? `<p class="center cluebig" style="color:var(--text)">“${esc(v.clue.word)}” · ${v.clue.n}</p>` : ''}`;
+    const tiles = v.words.map((w, i) => {
+      const long = w.length > 7 ? 'long' : '';
+      if (isKey) return `<div class="tile ${long} k-${KEYC[v.key[i]]} ${v.rev[i] ? 'gone' : ''}">${v.key[i] === 'x' ? '💀 ' : ''}${esc(w)}</div>`;
+      const r = v.rev[i];
+      return `<button class="tile ${long} ${r ? 'revealed r-' + KEYC[r] : ''} ${ph.pend === i ? 'pending' : ''}" data-a="tp" data-v="${i}">${esc(w)}</button>`;
+    }).join('');
+    body = `<div class="tag" style="display:block;text-align:center;margin-bottom:8px">${isKey ? '🗝️ You are the ' + tn(v.team) + ' spymaster — keep this hidden!' : 'You are on ' + tn(v.team) + (v.canTap ? ' — tap a word twice to guess' : '')}</div>
+      ${head}<div class="board ${isKey ? 'key' : ''}" style="margin-top:10px">${tiles}</div>
+      ${isKey && v.canClue ? `<div class="card" style="margin-top:14px"><h3>Give your clue</h3><div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="clue" maxlength="30" placeholder="One word" autocomplete="off" value="${esc(ph.draft.clue || '')}">
+        <select id="cn" style="width:84px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option ${String(n) === (ph.draft.cn || '1') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <button class="btn-p" style="width:100%;margin-top:10px" data-a="cl">📣 Show clue on the big screen</button></div>` : ''}`;
+    R({
+      tp(i) { i = +i; if (!v.canTap || v.rev[i]) return; if (ph.pend !== i) { ph.pend = i; return phoneRender(true); } ph.pend = -1; pubAct({ a: 'tap', i }); phoneRender(true); },
+      cl() { const word = $('#clue').value.trim(); if (!word || /\s/.test(word)) return toast('One word only!'); ph.draft.cn = $('#cn').value; pubAct({ a: 'clue', word, n: +$('#cn').value }); ph.draft.clue = ''; toast('Clue sent'); }
+    });
+  }
+  view(`<div class="phone"><div class="phead">${netDot()}<div class="who"><span class="small">Room ${esc(net.room)}</span><b>${esc(me.name)}</b></div><button class="btn-sm btn-ghost" data-a="rename">Change name</button></div>
+    ${m?.card ? `<div class="cardbox">${ph.cardShown ? `<div class="center">${secretCard(m.card, me.name)}</div><button style="width:100%;margin-top:10px" data-a="card">🙈 Hide my card</button>`
+      : `<button class="btn-lg" style="width:100%;background:var(--card2);border:2px dashed var(--play)" data-a="card">🤫 Tap to see your secret card</button>`}</div>` : ''}
+    ${body}</div>`, acts);
 }
 
 /* ============ word banks ============ */
@@ -281,6 +560,11 @@ const IMP_CATS = {
   'Jobs': ['Doctor','Teacher','Pilot','Chef','Firefighter','Police officer','Lawyer','Dentist','Farmer','Astronaut','Plumber','Actor','Nurse','Software engineer','Barber','Taxi driver','Photographer','Waiter','Scientist','Lifeguard','Magician','Judge','Architect','DJ','Accountant'],
   'Sports & hobbies': ['Football','Cricket','Tennis','Basketball','Swimming','Chess','Golf','Boxing','Yoga','Skiing','Surfing','Bowling','Badminton','Cycling','Fishing','Karaoke','Painting','Gardening','Knitting','Baking','Dancing','Hiking','Video games','Photography','Rock climbing'],
   'Things at home': ['Toaster','Sofa','Television','Fridge','Toothbrush','Pillow','Microwave','Mirror','Washing machine','Lamp','Umbrella','Remote control','Clock','Kettle','Vacuum cleaner','Bathtub','Blender','Ceiling fan','Bookshelf','Doorbell','Candle','Iron','Laptop','Plant pot','Blanket'],
+  '🇮🇳 Desi food': ['Pani puri','Biryani','Butter chicken','Dosa','Idli','Vada pav','Pav bhaji','Chole bhature','Samosa','Jalebi','Gulab jamun','Rasgulla','Dhokla','Khandvi','Thepla','Paneer tikka','Dal makhani','Rajma chawal','Aloo paratha','Maggi','Masala chai','Lassi','Kulfi','Momos','Pakora','Bhel puri','Khichdi','Undhiyu','Kaju katli','Rasmalai','Mysore pak','Poha','Upma','Tandoori chicken','Rogan josh','Malai kofta'],
+  '🎬 Bollywood movies': ['Sholay','Dilwale Dulhania Le Jayenge','3 Idiots','Lagaan','Kabhi Khushi Kabhie Gham','Kuch Kuch Hota Hai','Dangal','PK','Zindagi Na Milegi Dobara','Andaz Apna Apna','Hera Pheri','Munna Bhai MBBS','Jab We Met','Om Shanti Om','Gully Boy','Queen','Chak De India','Taare Zameen Par','Bajrangi Bhaijaan','Baahubali','RRR','Kal Ho Naa Ho','Devdas','Mughal-e-Azam','Yeh Jawaani Hai Deewani','Dil Chahta Hai','Golmaal','Rang De Basanti','Pathaan','Jawan','Hum Aapke Hain Koun','Mohabbatein'],
+  '⭐ Desi celebrities': ['Shah Rukh Khan','Amitabh Bachchan','Salman Khan','Aamir Khan','Deepika Padukone','Priyanka Chopra','Alia Bhatt','Ranveer Singh','Katrina Kaif','Hrithik Roshan','Rajinikanth','Akshay Kumar','Kareena Kapoor','Madhuri Dixit','Virat Kohli','Sachin Tendulkar','MS Dhoni','Rohit Sharma','Lata Mangeshkar','AR Rahman','Arijit Singh','Kapil Sharma','Narendra Modi','Ratan Tata','Mukesh Ambani','Sundar Pichai','Diljit Dosanjh','Neeraj Chopra','PV Sindhu','Sania Mirza','Kishore Kumar','Kajol'],
+  '🏙️ Places in India': ['Taj Mahal','Goa','Mumbai','Delhi','Jaipur','Kerala','Ladakh','Varanasi','Rishikesh','Shimla','Manali','Udaipur','Kashmir','Darjeeling','Ooty','Golden Temple','Gateway of India','India Gate','Marine Drive','Rann of Kutch','Statue of Unity','Somnath','Dwarka','Ahmedabad','Bangalore','Kolkata','Chennai','Hyderabad','Andaman','Hampi','Mysore Palace','Sabarmati Ashram'],
+  '🎉 Desi life & festivals': ['Diwali','Holi','Navratri','Garba','Dandiya','Raksha Bandhan','Ganesh Chaturthi','Eid','Lohri','Pongal','Onam','Makar Sankranti','Karva Chauth','Sangeet','Mehendi','Baraat','Haldi','Pheras','Arranged marriage','Rishta aunty','Joint family','Auto rickshaw','Chai tapri','Local train','Cricket match','IPL','Antakshari','Bollywood dance','Mandap','Pooja','Rangoli','Kite flying','Sari','Sherwani','Bindi','Dhol','Shaadi buffet','Chappal','Pressure cooker','Tiffin'],
   'Movies & shows': ['Titanic','Harry Potter','The Lion King','Frozen','Avengers','Star Wars','Jurassic Park','Friends','Game of Thrones','Shrek','Toy Story','The Office','Squid Game','Finding Nemo','Home Alone','Batman','Mr. Bean','Spider-Man','Breaking Bad','Stranger Things','Sholay','3 Idiots','Lagaan','Dilwale Dulhania Le Jayenge','Kung Fu Panda'],
 };
 
@@ -294,71 +578,94 @@ const GAMES = [
 function home() {
   inGame = false;
   view(`<div class="hero"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">Game night for the whole crew</h1>
-    <p>Put this on a laptop or TV so everyone can see it. Secret roles can be revealed by passing one device around, or on people's own phones by scanning a QR code — your choice.</p></div>
-    <div class="card roster-bar"><div class="grow"><h3>👥 ${players.length} player${players.length === 1 ? '' : 's'}</h3>
-    <p class="small" style="margin:4px 0 0">${players.length ? esc(players.slice(0, 8).join(', ')) + (players.length > 8 ? ` +${players.length - 8} more` : '') : 'Add everyone’s names first — it’s saved on this device.'}</p></div>
-    <button class="${players.length ? '' : 'btn-p'}" data-a="roster">${players.length ? 'Edit players' : '+ Add players'}</button></div>
+    <p>Put this on a laptop or TV so everyone can see it. Players can join from their own phones to get secret roles, words and buttons — or just pass one device around.</p></div>
+    <div class="card roster-bar"><div class="grow"><h3>👥 ${players.length} player${players.length === 1 ? '' : 's'}${live() ? ` <span class="roompill" style="margin-left:6px">${netDot()} Room ${net.room} · 📱 ${phoneCount()}</span>` : ''}</h3>
+    <p class="small" style="margin:4px 0 0">${players.length ? esc(players.slice(0, 8).join(', ')) + (players.length > 8 ? ` +${players.length - 8} more` : '') : 'Add names, or open a room so people can add themselves from their phones.'}</p></div>
+    <button class="${players.length ? '' : 'btn-p'}" data-a="roster">${players.length ? (live() ? 'Players & join code' : 'Players & phones') : '+ Add players'}</button></div>
     <div class="games">${GAMES.map(g => `<button class="game" style="--c:${g.c}" data-a="go" data-v="${g.id}"><div class="emoji">${g.em}</div><h3>${g.name}</h3><p>${g.d}</p><div class="meta">${g.meta}</div></button>`).join('')}</div>
-    <div class="foot">Works offline once loaded · Nothing leaves this device</div>`, {
+    <div class="card" style="margin-top:18px"><div class="row"><div class="grow" style="min-width:200px"><h3>🙋 Joining someone else's game?</h3><p class="small" style="margin:4px 0 0">Type the room code shown on the big screen.</p></div>
+    <input id="jcode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="width:130px;text-transform:uppercase;letter-spacing:.15em;font-weight:800;text-align:center">
+    <button class="btn-p" data-a="joincode">Join</button></div></div>
+    <div class="foot">Names & games stay on this device · Phone rooms use a free public relay</div>`, {
     roster: () => roster('home'),
     go: id => {
       if (players.length < 4) { toast('Add at least 4 players first'); return roster(id); }
       ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup })[id]();
+    },
+    joincode() {
+      const c = $('#jcode').value.trim().toUpperCase();
+      if (!/^[A-Z]{4}$/.test(c)) return toast('Room codes are 4 letters');
+      location.hash = '#join=' + c;
     }
   });
+  $('#jcode').addEventListener('keydown', e => { if (e.key === 'Enter') actions.joincode(); });
+  net.hooks = { roster: home };
 }
 
 /* ============ roster ============ */
 function roster(next = 'home') {
   const render = () => {
+    const draft = $('#names')?.value || '';
     view(`${topBar('Players', 'Party Night')}
-      <div class="card"><label class="lbl">Add names — one per line, or separated by commas. Paste the whole list at once!</label>
-      <textarea id="names" placeholder="Priya\nRahul\nSam, Alex, Jordan"></textarea>
+      ${roomPanel()}
+      <div class="card"><label class="lbl">Add names here too — one per line, or separated by commas. Paste the whole list at once!</label>
+      <textarea id="names" placeholder="Priya\nRahul\nSam, Alex, Jordan">${esc(draft)}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn-p" data-a="add">+ Add</button><span class="grow"></span>
       ${players.length ? '<button class="btn-ghost btn-sm" data-a="clear">Clear all</button>' : ''}</div></div>
-      <div class="card"><div class="row" style="margin-bottom:12px"><h3 class="grow">${players.length} player${players.length === 1 ? '' : 's'}</h3>
+      <div class="card"><div class="row" style="margin-bottom:12px"><h3 class="grow">${players.length} player${players.length === 1 ? '' : 's'}${live() ? ` · 📱 ${phoneCount()} on phones` : ''}</h3>
       ${players.length > 1 ? '<button class="btn-sm" data-a="sort">A→Z</button>' : ''}</div>
-      ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
+      ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${isOn(p) ? '<span class="ph">📱</span>' : ''}${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done" ${players.length < 4 ? 'disabled' : ''}>${next === 'home' ? 'Done' : 'Continue →'}</button></div>`, {
       home,
+      ...roomActs(render),
       add() {
         const raw = $('#names').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
         let added = 0;
         raw.forEach(n => { n = n.slice(0, 24); if (!players.some(p => p.toLowerCase() === n.toLowerCase())) { players.push(n); added++; } });
-        savePlayers(); render(); if (raw.length && added < raw.length) toast('Skipped duplicate names');
+        $('#names').value = '';
+        savePlayers(); pubRoster(); render(); if (raw.length && added < raw.length) toast('Skipped duplicate names');
         setTimeout(() => $('#names')?.focus(), 0);
       },
-      del(i) { players.splice(+i, 1); savePlayers(); render(); },
-      sort() { players.sort((a, b) => a.localeCompare(b)); savePlayers(); render(); },
-      clear() { if (confirm('Remove all players?')) { players = []; savePlayers(); render(); } },
+      del(i) { const [n] = players.splice(+i, 1); unlink(n); savePlayers(); pubRoster(); render(); },
+      sort() { players.sort((a, b) => a.localeCompare(b)); savePlayers(); pubRoster(); render(); },
+      clear() { if (confirm('Remove all players?')) { players.forEach(unlink); players = []; savePlayers(); pubRoster(); render(); } },
       done() { ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup, home })[next](); }
-    });
+    }, { roster: render });
     const ta = $('#names');
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !ta.value.includes('\n')) { e.preventDefault(); actions.add(); } });
   };
   render();
 }
 
-/* ============ generic secret reveal (pass the device / own phones) ============ */
-// cards: [{em, big, desc, c, extra}] ; assign: [[name, cardIdx]]
-function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone has seen their card →', back }) {
+/* ============ generic secret reveal (phones / pass the device / link) ============ */
+// cards: [{em, big, desc, c, extra} | {r: roleKey, extra}] ; assign: [[name, cardIdx]]
+function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone has seen their card →', back, waitMsg }) {
   let mode = store.get('revealMode', 'pass');
   const seen = new Set();
-  const url = baseUrl() + '#v=' + enc({ t: title, c: cards, a: assign });
+  const onPhone = new Set();
+  const url = baseUrl().replace(/\?.*$/, '') + '#v=' + enc({ t: title, c: cards, a: assign });
+  const push = () => assign.forEach(([n, ci], i) => {
+    if (!onPhone.has(i) && send(n, { card: cards[ci], view: { v: 'wait', em: '☝️', msg: waitMsg || 'Your secret card is above — tap to peek, then keep it hidden!' } })) onPhone.add(i);
+  });
+  push();
+  const done = i => seen.has(i) || onPhone.has(i);
   const list = () => {
+    const nDone = assign.filter((_, i) => done(i)).length;
+    const others = assign.length - onPhone.size;
     view(`${topBar(title, sub, 'back')}
-      <div class="card"><div class="row"><h3 class="grow">How should people see their secret?</h3>
-      <div class="seg"><button class="${mode === 'pass' ? 'on' : ''}" data-a="mode" data-v="pass">📱 Pass this device</button><button class="${mode === 'phones' ? 'on' : ''}" data-a="mode" data-v="phones">🤳 Own phones</button></div></div></div>
+      ${onPhone.size ? `<div class="card" style="border-color:var(--good)"><h3>📱 Sent to ${onPhone.size} phone${onPhone.size > 1 ? 's' : ''}</h3><p class="small" style="margin-bottom:0">They tap “See your secret card” on their phone.${others ? ` The other ${others} can use one of the options below.` : ' Everyone is covered!'}</p></div>` : ''}
+      ${others ? `<div class="card"><div class="row"><h3 class="grow">${onPhone.size ? 'Everyone else' : 'How should people see their secret?'}</h3>
+      <div class="seg"><button class="${mode === 'pass' ? 'on' : ''}" data-a="mode" data-v="pass">🤲 Pass this device</button><button class="${mode === 'phones' ? 'on' : ''}" data-a="mode" data-v="phones">🔗 Link / QR</button></div></div></div>
       ${mode === 'pass' ? `<div class="card"><p style="margin-top:0">Hand the device around. Each person taps <b>their own name</b>, peeks, then hides it and passes it on.</p>
-        <div class="names">${assign.map(([n], i) => `<button class="name ${seen.has(i) ? 'done' : ''}" data-a="pick" data-v="${i}">${esc(n)}</button>`).join('')}</div>
-        <p class="small center" style="margin-top:14px">${seen.size} of ${assign.length} seen</p></div>`
-        : `<div class="card">${shareBlock(url, 'Scan to see your role')}</div>`}
+        <div class="names">${assign.map(([n], i) => `<button class="name ${done(i) ? 'done' : ''}" data-a="pick" data-v="${i}">${onPhone.has(i) ? '📱 ' : ''}${esc(n)}</button>`).join('')}</div>
+        <p class="small center" style="margin-top:14px">${nDone} of ${assign.length} covered</p></div>`
+        : `<div class="card">${shareBlock(url, 'Scan to see your secret')}</div>`}` : ''}
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done">${doneLabel}</button></div>`, {
       back, ...shareActs(url),
       mode(m) { mode = m; store.set('revealMode', m); list(); },
       pick(i) { one(+i); },
-      done() { if (mode === 'pass' && seen.size < assign.length && !confirm(`Only ${seen.size} of ${assign.length} people have looked. Continue anyway?`)) return; onDone(); }
-    });
+      done() { if (others && mode === 'pass' && nDone < assign.length && !confirm(`Only ${nDone} of ${assign.length} people have their card. Continue anyway?`)) return; onDone(); }
+    }, { roster() { push(); list(); } });
   };
   const one = i => {
     const [name, ci] = assign[i];
@@ -459,13 +766,16 @@ function mafiaSetup() {
       const cards = keys.map(k => k === 'mafia' && mafiaNames.length > 1 ? { r: k, extra: 'The Mafia team: ' + mafiaNames.join(', ') } : { r: k });
       const assign = game.ps.map(p => [p.name, keys.indexOf(p.role)]);
       store.set('mafiaGame', game);
+      if (mafia.narrator) send(mafia.narrator, { card: null, view: { v: 'info', em: '🎙️', big: 'You are the narrator', desc: 'Run the game from the big screen — your script and everyone’s roles are there.', c: 'var(--play)' } });
       revealFlow({ title: 'Mafia', sub: 'Deal secret roles', cards, assign, back: mafiaSetup, doneLabel: 'Start the game →', onDone: () => mafiaNight(game) });
     }
   });
   $('#narr').onchange = e => { mafia.narrator = e.target.value; mafia.mafia = 0; mafiaSetup(); };
+  net.hooks = { roster: mafiaSetup };
+  sendAll(() => ({ card: null, view: { v: 'wait', em: '🕵️', msg: 'Mafia is about to start — roles coming soon!' } }));
 }
 function mafiaRoster(game, editable) {
-  return `<details class="card"><summary>🗂️ Narrator's sheet (roles) — keep this private</summary><div class="plist" style="margin-top:12px">${game.ps.map((p, i) => `<div class="pl ${p.alive ? '' : 'dead'}"><span>${ROLES[p.role].em}</span><span class="nm">${esc(p.name)}</span><span class="rl" style="color:${ROLES[p.role].c}">${ROLES[p.role].name}</span>${editable ? `<button class="btn-sm" data-a="toggle" data-v="${i}">${p.alive ? '☠️' : '↩'}</button>` : ''}</div>`).join('')}</div>
+  return `<details class="card"><summary>🗂️ Narrator's sheet (roles) — keep this private</summary><div class="plist" style="margin-top:12px">${game.ps.map((p, i) => `<div class="pl ${p.alive ? '' : 'dead'}"><span>${ROLES[p.role].em}</span><span class="nm">${isOn(p.name) ? '📱 ' : ''}${esc(p.name)}</span><span class="rl" style="color:${ROLES[p.role].c}">${ROLES[p.role].name}</span>${editable ? `<button class="btn-sm" data-a="toggle" data-v="${i}">${p.alive ? '☠️' : '↩'}</button>` : ''}</div>`).join('')}</div>
   ${editable ? '<p class="small">Use ☠️ / ↩ to fix mistakes.</p>' : ''}</details>`;
 }
 function mafiaCheckWin(game) {
@@ -475,9 +785,11 @@ function mafiaCheckWin(game) {
   if (m >= alive.length - m) return 'mafia';
   return null;
 }
+const deadView = { v: 'info', em: '💀', big: 'You are out', desc: 'Stay silent — no hints, no faces! Enjoy the show.', c: 'var(--dim)' };
 function mafiaEnd(game, winner, note) {
   inGame = false;
   const W = { town: ['🏡 The Town wins!', '#3ddc84'], mafia: ['🔪 The Mafia wins!', 'var(--mafia)'], jester: ['🃏 The Jester wins!', '#ffb84d'] }[winner];
+  sendAll(() => ({ view: { v: 'info', em: '🏁', big: W[0], desc: (note ? note + ' ' : '') + 'Look at the big screen to see who was who.', c: W[1] } }));
   view(`${topBar('Game over', 'Mafia')}<div class="banner" style="background:color-mix(in srgb,${W[1]} 22%,var(--card));color:${W[1]}">${W[0]}</div>
     ${note ? `<p class="center" style="font-size:18px">${esc(note)}</p>` : ''}
     <div class="card" style="margin-top:14px"><h3>Who was who</h3><div class="plist" style="margin-top:12px">${game.ps.map(p => `<div class="pl ${p.alive ? '' : 'dead'}"><span>${ROLES[p.role].em}</span><span class="nm">${esc(p.name)}</span><span class="rl" style="color:${ROLES[p.role].c}">${ROLES[p.role].name}</span></div>`).join('')}</div></div>
@@ -493,21 +805,39 @@ function mafiaNight(game) {
   if (exists('detective')) steps.push('detective');
   steps.push('wake');
   let s = 0; const pick = { mafia: null, doctor: null, detective: null };
-  const pickGrid = (key, c, filter = () => true) => `<div class="pick" style="--c:${c}">${game.ps.map((p, i) => p.alive && filter(p) ? `<button class="${pick[key] === i ? 'on' : ''}" data-a="pick" data-v="${i}">${esc(p.name)}</button>` : '').join('')}</div>`;
+  const allMafia = () => alive.filter(x => x.role === 'mafia').length === alive.length;
+  const FILTER = { mafia: p => p.role !== 'mafia' || allMafia(), doctor: () => true, detective: p => p.role !== 'detective' };
+  const opts = key => game.ps.filter(p => p.alive && FILTER[key](p)).map(p => p.name);
+  const pickGrid = (key, c) => `<div class="pick" style="--c:${c}">${game.ps.map((p, i) => p.alive && FILTER[key](p) ? `<button class="${pick[key] === i ? 'on' : ''}" data-a="pick" data-v="${i}">${esc(p.name)}</button>` : '').join('')}</div>`;
+  const phoneHint = key => alive.some(p => p.role === key && isOn(p.name)) ? `<p>📱 They can tap on their phone${key === 'mafia' ? 's' : ''} — or you tap the name they point at.</p>` : '<p>Tap the name they point at.</p>';
+  const phones = st => game.ps.forEach(p => {
+    if (!isOn(p.name)) return;
+    let v = { v: 'wait', em: '🌙', msg: `Night ${game.night} — close your eyes 😴` };
+    if (!p.alive) v = deadView;
+    else if (st === p.role && FILTER[st]) {
+      const t = st === 'detective' && pick.detective !== null ? game.ps[pick.detective] : null;
+      v = { v: 'pick', k: st, c: ROLES[st].c, opts: opts(st), sel: pick[st] !== null ? game.ps[pick[st]].name : null, lock: st === 'detective' && !!t,
+        title: { mafia: '🔪 Pick tonight’s victim', doctor: '🩺 Who will you save?', detective: '🔎 Who do you investigate?' }[st],
+        desc: { mafia: 'Agree silently with your fellow Mafia — any of you can tap.', doctor: 'You may pick yourself.', detective: 'You get one check per night.' }[st],
+        note: t ? (t.role === 'mafia' ? `🚨 ${t.name} IS Mafia!` : `✅ ${t.name} is NOT Mafia`) : '' };
+    }
+    send(p.name, { view: v });
+  });
   const draw = () => {
     const st = steps[s];
+    phones(st);
     let body = '', canNext = true;
     if (st === 'sleep') body = `<div class="script">“Night ${game.night} falls. <em>Everyone, close your eyes.</em>”</div><p>Wait until all eyes are closed. Tap through quietly.</p>`;
-    if (st === 'mafia') { body = `<div class="script">“<em>Mafia</em>, open your eyes and silently agree on who to eliminate.”</div><p>Tap the person they point at.</p>${pickGrid('mafia', 'var(--mafia)', p => p.role !== 'mafia' || alive.filter(x => x.role === 'mafia').length === alive.length)}<div class="script" style="font-size:20px;margin-top:12px">Then: “Mafia, close your eyes.”</div>`; canNext = pick.mafia !== null; }
+    if (st === 'mafia') { body = `<div class="script">“<em>Mafia</em>, open your eyes and silently agree on who to eliminate.”</div>${phoneHint('mafia')}${pickGrid('mafia', 'var(--mafia)')}<div class="script" style="font-size:20px;margin-top:12px">Then: “Mafia, close your eyes.”</div>`; canNext = pick.mafia !== null; }
     if (st === 'doctor') {
-      body = has('doctor') ? `<div class="script">“<em>Doctor</em>, open your eyes. Who would you like to save?”</div><p>Tap who they point at.</p>${pickGrid('doctor', '#3ddc84')}<div class="script" style="font-size:20px;margin-top:12px">Then: “Doctor, close your eyes.”</div>`
+      body = has('doctor') ? `<div class="script">“<em>Doctor</em>, open your eyes. Who would you like to save?”</div>${phoneHint('doctor')}${pickGrid('doctor', '#3ddc84')}<div class="script" style="font-size:20px;margin-top:12px">Then: “Doctor, close your eyes.”</div>`
         : `<div class="script">“<em>Doctor</em>, open your eyes. Who would you like to save?”</div><p>⚠️ The Doctor is dead — say it anyway and pause for a few seconds so nobody can tell.</p>`;
       canNext = !has('doctor') || pick.doctor !== null;
     }
     if (st === 'detective') {
       const t = pick.detective !== null ? game.ps[pick.detective] : null;
-      body = has('detective') ? `<div class="script">“<em>Detective</em>, open your eyes. Point to someone you suspect.”</div><p>Tap who they point at, then nod or shake your head.</p>${pickGrid('detective', '#4da3ff', p => p.role !== 'detective')}
-        ${t ? `<div class="banner" style="margin-top:12px;background:${t.role === 'mafia' ? '#ff4d6d22' : '#3ddc8422'};color:${t.role === 'mafia' ? 'var(--mafia)' : 'var(--good)'}">${esc(t.name)} ${t.role === 'mafia' ? 'IS Mafia → 👍 nod' : 'is NOT Mafia → 👎 shake head'}</div>` : ''}
+      body = has('detective') ? `<div class="script">“<em>Detective</em>, open your eyes. Point to someone you suspect.”</div>${phoneHint('detective')}${pickGrid('detective', '#4da3ff')}
+        ${t ? `<div class="banner" style="margin-top:12px;background:${t.role === 'mafia' ? '#ff4d6d22' : '#3ddc8422'};color:${t.role === 'mafia' ? 'var(--mafia)' : 'var(--good)'}">${esc(t.name)} ${t.role === 'mafia' ? 'IS Mafia → 👍 nod' : 'is NOT Mafia → 👎 shake head'}</div>${isOn(game.ps.find(p => p.role === 'detective' && p.alive)?.name) ? '<p class="center">📱 The answer is also on the Detective’s phone.</p>' : ''}` : ''}
         <div class="script" style="font-size:20px;margin-top:12px">Then: “Detective, close your eyes.”</div>`
         : `<div class="script">“<em>Detective</em>, open your eyes. Point to someone you suspect.”</div><p>⚠️ The Detective is dead — say it anyway and pause.</p>`;
       canNext = !has('detective') || pick.detective !== null;
@@ -530,28 +860,50 @@ function mafiaNight(game) {
         store.set('mafiaGame', game);
         mafiaDay(game, news);
       }
+    }, {
+      act(name, m) {
+        if (m.a !== 'pick' || m.k !== st || !FILTER[st]) return;
+        const who = game.ps.find(p => p.name === name);
+        if (!who || !who.alive || who.role !== st) return;
+        if (st === 'detective' && pick.detective !== null) return; // one check per night
+        const i = game.ps.findIndex(p => p.name === m.val);
+        if (i < 0 || !opts(st).includes(m.val)) return;
+        pick[st] = i; beep(660, .08); draw();
+      },
+      roster: draw
     });
   };
   draw();
 }
 function mafiaDay(game, news) {
   let vote = null, timerEnd = null, tick;
+  const votes = {};
   const v = news.died !== null ? game.ps[news.died] : null;
   const w = mafiaCheckWin(game);
   if (w) return mafiaEnd(game, w, v ? `${v.name} was eliminated in the night.` : '');
   const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const morning = v ? `☠️ ${v.name} was killed in the night${mafia.reveal ? ` — they were ${ROLES[v.role].name}` : ''}` : '🌅 Nobody died last night!';
+  const phones = () => game.ps.forEach(p => {
+    if (!p.alive) return send(p.name, { view: p === v ? { ...deadView, desc: 'The Mafia got you last night. Stay silent — no hints!' } : deadView });
+    send(p.name, { view: { v: 'pick', k: 'vote', c: 'var(--imp)', title: '🗳️ Who should be voted out?', desc: morning + (/[!.]$/.test(morning) ? ' ' : '. ') + 'Discuss, then vote — you can change your vote until the narrator closes it.',
+      opts: [...game.ps.filter(q => q.alive && q !== p).map(q => q.name), '—'], sel: votes[p.name] ?? null } });
+  });
   const draw = () => {
     clearInterval(tick);
+    phones();
+    const tally = {}; Object.values(votes).forEach(t => tally[t] = (tally[t] || 0) + 1);
+    const nVotes = Object.keys(votes).length, nAlive = game.ps.filter(p => p.alive).length;
     const left = timerEnd ? Math.max(0, Math.round((timerEnd - Date.now()) / 1000)) : mafia.dayTime;
+    const vt = n => tally[n] ? `<span class="votes">${tally[n]} 🗳️</span>` : '';
     view(`${topBar('Day ' + game.night, 'Mafia · Narrator', 'quit')}
-      <div class="banner" style="background:${v ? '#ff4d6d22' : '#3ddc8422'};color:${v ? 'var(--mafia)' : 'var(--good)'}">${v ? `☠️ ${esc(v.name)} was killed in the night${mafia.reveal ? ` — they were ${ROLES[v.role].em} ${ROLES[v.role].name}` : ''}` : '🌅 Nobody died last night!'}</div>
+      <div class="banner" style="background:${v ? '#ff4d6d22' : '#3ddc8422'};color:${v ? 'var(--mafia)' : 'var(--good)'}">${esc(morning)}</div>
       ${!v && news.saved ? '<p class="center">The Doctor made a save (keep it a secret if you like 😉).</p>' : ''}
       <div class="card" style="margin-top:14px"><div class="row"><span class="phase" style="--c:var(--imp)">☀️ Discussion</span><span class="grow"></span>
       <div class="timer ${timerEnd && left <= 15 ? 'low' : ''}" id="dtime" style="font-size:44px">${fmt(left)}</div>
       <button class="btn-sm" data-a="timer">${timerEnd ? 'Reset' : '▶ Start timer'}</button></div>
-      <p>Discuss, then vote. Tap who the group voted out (majority), or "No one".</p>
-      <div class="pick" style="--c:var(--mafia)">${game.ps.map((p, i) => p.alive ? `<button class="${vote === i ? 'on' : ''}" data-a="vote" data-v="${i}">${esc(p.name)}</button>` : '').join('')}<button class="${vote === -1 ? 'on' : ''}" data-a="vote" data-v="-1">🤷 No one</button></div></div>
-      <div class="card"><h3>Still alive (${game.ps.filter(p => p.alive).length})</h3><div class="chips" style="margin-top:10px">${game.ps.filter(p => p.alive).map(p => `<span class="chip plain">${esc(p.name)}</span>`).join('')}</div>
+      <p>Discuss, then vote. ${phoneCount() ? `📱 Phones can vote — <b style="color:var(--text)">${nVotes} of ${nAlive}</b> votes in. ` : ''}Tap who the group voted out (majority), or "No one".</p>
+      <div class="pick" style="--c:var(--mafia)">${game.ps.map((p, i) => p.alive ? `<button class="${vote === i ? 'on' : ''}" data-a="vote" data-v="${i}">${esc(p.name)}${vt(p.name)}</button>` : '').join('')}<button class="${vote === -1 ? 'on' : ''}" data-a="vote" data-v="-1">🤷 No one${vt('—')}</button></div></div>
+      <div class="card"><h3>Still alive (${nAlive})</h3><div class="chips" style="margin-top:10px">${game.ps.filter(p => p.alive).map(p => `<span class="chip plain">${esc(p.name)}</span>`).join('')}</div>
       ${game.ps.some(p => !p.alive) ? `<p class="small" style="margin-top:12px">Out: ${game.ps.filter(p => !p.alive).map(p => esc(p.name) + (mafia.reveal ? ` (${ROLES[p.role].name})` : '')).join(', ')}</p>` : ''}</div>
       <div class="row end" style="margin-top:14px"><button class="btn-p btn-lg" data-a="go" ${vote === null ? 'disabled' : ''}>Confirm vote → Night ${game.night + 1}</button></div>
       ${mafiaRoster(game, true)}`, {
@@ -566,11 +918,21 @@ function mafiaDay(game, news) {
           if (p.role === 'jester') return mafiaEnd(game, 'jester', `${p.name} was the Jester and got voted out!`);
           const w = mafiaCheckWin(game);
           if (w) return mafiaEnd(game, w, `${p.name} was voted out — ${ROLES[p.role].name}.`);
+          sendAll(n => ({ view: n === p.name ? { ...deadView, desc: 'The town voted you out. Stay silent from now on!' } : { v: 'info', em: '⚖️', big: `${p.name} is out`, desc: mafia.reveal ? `They were ${ROLES[p.role].name}.` : 'Their role stays secret.', c: 'var(--imp)' } }));
           view(`<div class="reveal-wrap"><div class="em" style="font-size:70px">⚖️</div><h1>${esc(p.name)} is out</h1>
             ${mafia.reveal ? `<div class="secret" style="--c:${ROLES[p.role].c}"><div class="em">${ROLES[p.role].em}</div><div class="big">${ROLES[p.role].name}</div></div>` : '<p>Their role stays secret.</p>'}
             <button class="btn-p btn-lg" data-a="n">Begin Night ${game.night + 1} 🌙</button></div>`, { n() { game.night++; mafiaNight(game); } });
         } else { game.night++; mafiaNight(game); }
       }
+    }, {
+      act(name, m) {
+        if (m.a !== 'pick' || m.k !== 'vote') return;
+        const voter = game.ps.find(p => p.name === name);
+        if (!voter || !voter.alive) return;
+        if (m.val !== '—' && !game.ps.some(p => p.alive && p.name === m.val && p !== voter)) return;
+        votes[name] = m.val; draw();
+      },
+      roster: draw
     });
     if (timerEnd) {
       let buzzed = false;
@@ -594,34 +956,41 @@ function makeTeams(k) {
   sh.forEach((p, i) => t[i % k].push(p));
   return t;
 }
+// keep existing teams; drop removed players, put newcomers on the smallest team
+function syncTeams(k) {
+  if (!teamsCache || teamsCache.length !== k) return teamsCache = makeTeams(k);
+  const t = teamsCache.map(x => x.filter(p => players.includes(p)));
+  players.forEach(p => { if (!t.some(x => x.includes(p))) t.reduce((a, b) => b.length < a.length ? b : a).push(p); });
+  return teamsCache = t;
+}
 function teamEditor(teams, colors, labels, opts = {}) {
   return `<div class="teams">${teams.map((t, ti) => `<div class="team" style="--c:${colors[ti]}"><h3>${labels[ti]} · ${t.length}</h3>
-    ${t.map((p, pi) => `<div class="tm">${opts.star ? `<button class="star ${opts.star[ti] === p ? 'on' : ''}" data-a="star" data-v="${ti}:${pi}" title="Make spymaster">⭐</button>` : ''}<span class="nm">${esc(p)}</span>
+    ${t.map((p, pi) => `<div class="tm">${opts.star ? `<button class="star ${opts.star[ti] === p ? 'on' : ''}" data-a="star" data-v="${ti}:${pi}" title="Make spymaster">⭐</button>` : ''}<span class="nm">${isOn(p) ? '📱 ' : ''}${esc(p)}</span>
     <button data-a="move" data-v="${ti}:${pi}" title="Move to next team">⇄</button></div>`).join('')}</div>`).join('')}</div>`;
 }
 function spiesSetup() {
   inGame = false;
-  let teams = teamsCache && teamsCache.length === 2 && teamsCache.flat().length === players.length && teamsCache.flat().every(p => players.includes(p)) ? teamsCache : makeTeams(2);
-  let sm = [teams[0][0], teams[1][0]];
+  let sm = [];
   const draw = () => {
-    teamsCache = teams;
-    sm = sm.map((s, i) => teams[i].includes(s) ? s : teams[i][0]);
+    const teams = syncTeams(2);
+    sm = sm.length ? sm.map((s, i) => teams[i].includes(s) ? s : teams[i][0]) : [teams[0][0], teams[1][0]];
+    sendAll(n => ({ card: null, view: { v: 'wait', em: '🗝️', msg: `Word Spies — you're on ${teams[0].includes(n) ? '🔴 Red' : '🔵 Blue'}${sm.includes(n) ? ' as spymaster ⭐' : ''}` } }));
     view(`${topBar('Word Spies', 'Setup')}
       <div class="card"><div class="row"><p class="grow" style="margin:0">Split into two teams. Tap ⭐ to choose each team's <b>spymaster</b> (they give clues). Tap ⇄ to swap someone.</p><button data-a="shuf">🔀 Shuffle teams</button></div></div>
       <div style="margin-top:14px">${teamEditor(teams, ['var(--red)', 'var(--blue)'], ['🔴 Red team', '🔵 Blue team'], { star: sm })}</div>
       <details class="card" style="margin-top:14px"><summary>📖 How to play</summary><ul class="rules">
-        <li>25 words are on the board. Each spymaster secretly knows which words belong to their team (🔴 9 / 🔵 8 — the starting team gets 9).</li>
-        <li>On your turn, your spymaster says <b>one word + a number</b>, e.g. “Ocean, 2”. Teammates discuss and tap words on the screen.</li>
+        <li>25 words are on the board. Each spymaster secretly knows which words belong to their team (the starting team has 9, the other 8).</li>
+        <li>On your turn, your spymaster says <b>one word + a number</b>, e.g. “Ocean, 2”. Teammates discuss and pick words.</li>
         <li>Keep guessing while you're right (up to number + 1). Hit a neutral or the other team's word and your turn ends.</li>
         <li>💀 Touch the <b>assassin</b> and your team instantly loses. First team to find all their agents wins.</li>
-        <li>Spymasters see the key by scanning the QR code, or by holding the “Peek at key” button while everyone else looks away.</li></ul></details>
+        <li>📱 With phones: spymasters see the key and can send their clue to the big screen; teammates can tap guesses on their own phone. Without phones: tap words on the big screen, and spymasters scan the QR code or hold “Peek at key”.</li></ul></details>
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${teams.some(t => t.length < 2) ? 'disabled' : ''}>Deal the board →</button></div>`, {
       home,
-      shuf() { teams = makeTeams(2); sm = [teams[0][0], teams[1][0]]; draw(); },
-      star(v) { const [t, p] = v.split(':').map(Number); sm[t] = teams[t][p]; draw(); },
-      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teams[t].splice(p, 1); teams[(t + 1) % 2].push(x); draw(); },
-      start() { spiesGame({ teams, sm }); }
-    });
+      shuf() { teamsCache = makeTeams(2); sm = []; draw(); },
+      star(v) { const [t, p] = v.split(':').map(Number); sm[t] = teamsCache[t][p]; draw(); },
+      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teamsCache[t].splice(p, 1); teamsCache[(t + 1) % 2].push(x); draw(); },
+      start() { spiesGame({ teams: teamsCache.map(t => t.slice()), sm: sm.slice() }); }
+    }, { roster: draw });
   };
   draw();
 }
@@ -630,39 +999,64 @@ function spiesGame(cfg) {
   const start = rand(2) ? 'red' : 'blue', other = start === 'red' ? 'blue' : 'red';
   const words = pickN(SPY_WORDS, 25);
   const key = shuffle([...Array(9).fill(start), ...Array(8).fill(other), ...Array(7).fill('neutral'), 'black']);
-  const st = { words, key, rev: Array(25).fill(false), turn: start, start, over: null, pending: -1 };
-  const url = baseUrl() + '#v=' + enc({ k: key.map(k => ({ red: 'r', blue: 'b', neutral: 'n', black: 'x' })[k]).join(''), w: words, s: start });
+  const st = { words, key, rev: Array(25).fill(false), turn: start, start, over: null, pending: -1, clue: null };
+  const keyStr = key.map(k => ({ red: 'r', blue: 'b', neutral: 'n', black: 'x' })[k]).join('');
+  const url = baseUrl().replace(/\?.*$/, '') + '#v=' + enc({ k: keyStr, w: words, s: start });
   const left = t => st.key.filter((k, i) => k === t && !st.rev[i]).length;
   const tn = t => t === 'red' ? '🔴 Red' : '🔵 Blue';
+  const switchTurn = () => { st.turn = st.turn === 'red' ? 'blue' : 'red'; st.clue = null; st.pending = -1; };
+  const phones = () => cfg.teams.forEach((tm, ti) => {
+    const team = ti ? 'blue' : 'red';
+    tm.forEach(n => {
+      const common = { words: st.words, turn: st.turn, team, over: st.over || '', clue: st.clue };
+      if (n === cfg.sm[ti]) send(n, { card: null, view: { v: 'key', ...common, key: keyStr, rev: st.rev.map(Number), canClue: !st.over && st.turn === team } });
+      else send(n, { card: null, view: { v: 'board', ...common, rev: st.rev.map((r, i) => r || st.over ? keyStr[i] : ''), canTap: !st.over && st.turn === team } });
+    });
+  });
+  const reveal = i => {
+    st.pending = -1; st.rev[i] = true;
+    const k = st.key[i];
+    if (k === 'black') { st.over = `💀 Assassin! ${tn(st.turn === 'red' ? 'blue' : 'red')} team wins`; buzzer(); }
+    else if (left('red') === 0) { st.over = '🏆 🔴 Red team wins!'; ding(); }
+    else if (left('blue') === 0) { st.over = '🏆 🔵 Blue team wins!'; ding(); }
+    else if (k !== st.turn) { switchTurn(); beep(300, .25, 'triangle'); }
+    else beep(880, .1);
+    draw();
+  };
+  const onAct = (name, m) => {
+    const ti = cfg.teams[0].includes(name) ? 0 : cfg.teams[1].includes(name) ? 1 : -1;
+    if (ti < 0 || st.over) return;
+    const team = ti ? 'blue' : 'red';
+    if (team !== st.turn) return;
+    if (m.a === 'clue' && name === cfg.sm[ti]) { st.clue = { team, word: String(m.word || '').trim().slice(0, 30).toUpperCase(), n: Math.max(0, Math.min(9, +m.n || 0)) }; ding(); draw(); }
+    if (m.a === 'tap' && name !== cfg.sm[ti]) { const i = +m.i; if (i >= 0 && i < 25 && !st.rev[i]) reveal(i); }
+  };
   const draw = () => {
+    phones();
     const rl = left('red'), bl = left('blue');
+    const clue = st.clue && !st.over ? `<div class="cluebig">“${esc(st.clue.word)}” · ${st.clue.n}</div>` : '';
     view(`${topBar('Word Spies', `Spymasters: 🔴 ${cfg.sm[0]} · 🔵 ${cfg.sm[1]}`, 'quit', '<button class="btn-sm" data-a="keymenu">🗝️ Spymaster key</button>')}
       <div class="sbar"><div class="score red ${st.turn === 'red' && !st.over ? 'turn' : ''}">🔴 ${rl}</div>
-      <div class="turnlbl" style="color:${st.over ? 'var(--text)' : `var(--${st.turn})`}">${st.over ? st.over : `${tn(st.turn)} team's turn`}</div>
+      <div class="turnlbl" style="color:${st.over ? 'var(--text)' : `var(--${st.turn})`}">${st.over ? st.over : `${tn(st.turn)} team's turn`}${clue}</div>
       <div class="score blue ${st.turn === 'blue' && !st.over ? 'turn' : ''}">🔵 ${bl}</div></div>
       <div class="board ${st.over ? 'key' : ''}">${st.words.map((w, i) => `<button class="tile ${w.length > 8 ? 'long' : ''} ${st.rev[i] ? 'revealed r-' + st.key[i] : st.over ? 'k-' + st.key[i] + ' gone' : ''} ${st.pending === i ? 'pending' : ''}" data-a="tile" data-v="${i}">${esc(w)}</button>`).join('')}</div>
       <div class="row" style="margin-top:16px">${st.over ? '<button class="btn-p btn-lg" data-a="again">New board</button><button data-a="setup">Change teams</button>'
         : `<button class="btn-lg" data-a="end" style="background:var(--${st.turn});color:#fff">End ${tn(st.turn)} turn</button>`}<span class="grow"></span>
-        <span class="small" style="color:var(--mute)">Tap a word twice to reveal it</span></div>`, {
+        <span class="small" style="color:var(--mute)">Tap a word twice to reveal it${phoneCount() ? ' · 📱 or guess from phones' : ''}</span></div>`, {
       quit() { if (st.over || confirm('Leave this board?')) spiesSetup(); },
       setup: spiesSetup,
       again() { spiesGame(cfg); },
-      end() { st.turn = st.turn === 'red' ? 'blue' : 'red'; st.pending = -1; draw(); },
+      end() { switchTurn(); draw(); },
       tile(v) {
         const i = +v; if (st.over || st.rev[i]) return;
         if (st.pending !== i) { st.pending = i; return draw(); }
-        st.pending = -1; st.rev[i] = true;
-        const k = st.key[i];
-        if (k === 'black') { st.over = `💀 Assassin! ${tn(st.turn === 'red' ? 'blue' : 'red')} team wins`; buzzer(); }
-        else if (left('red') === 0) { st.over = '🏆 🔴 Red team wins!'; ding(); }
-        else if (left('blue') === 0) { st.over = '🏆 🔵 Blue team wins!'; ding(); }
-        else if (k !== st.turn) { st.turn = st.turn === 'red' ? 'blue' : 'red'; beep(300, .25, 'triangle'); }
-        else beep(880, .1);
-        draw();
+        reveal(i);
       },
       keymenu() {
         const keyGrid = () => `<div class="board key">${st.words.map((w, i) => `<div class="tile ${w.length > 8 ? 'long' : ''} k-${st.key[i]} ${st.rev[i] ? 'gone' : ''}">${esc(w)}</div>`).join('')}</div>`;
+        const smOn = cfg.sm.filter(isOn);
         view(`${topBar('Spymaster key', 'Word Spies', 'back')}
+          ${smOn.length ? `<div class="card" style="border-color:var(--good)"><h3>📱 ${smOn.map(esc).join(' & ')} already ${smOn.length > 1 ? 'have' : 'has'} the key on their phone.</h3></div>` : ''}
           <div class="card">${shareBlock(url, 'Spymasters: scan this on your phone')}</div>
           <div class="card"><h3>No phone? Peek here</h3><p class="small">Everyone except the spymasters look away. Press and hold to show the key.</p>
           <button class="btn-p btn-lg holdbtn" id="hold" style="width:100%">👁️ Press & hold to peek</button>
@@ -672,13 +1066,12 @@ function spiesGame(cfg) {
         h.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, off));
         h.addEventListener('contextmenu', e => e.preventDefault());
       }
-    });
+    }, { act: onAct });
   };
   draw();
 }
 function spyKeyView(d) {
-  const map = { r: 'red', b: 'blue', n: 'neutral', x: 'black' };
-  const key = d.k.split('').map(c => map[c]);
+  const key = d.k.split('').map(c => KEYC[c]);
   let shown = false;
   const draw = () => view(`<div class="hero center"><div class="tag">🗝️ Spymaster key</div><h2 style="margin-top:10px;color:var(--${d.s})">${d.s === 'red' ? '🔴 Red' : '🔵 Blue'} team goes first</h2>
     <p>Keep your screen hidden. 💀 = assassin (black). Matches the board on the big screen.</p></div>
@@ -699,58 +1092,81 @@ const ROUNDS = [
 ];
 function fishSetup() {
   inGame = false;
-  let teams = teamsCache && teamsCache.length === fishCfg.teams && teamsCache.flat().length === players.length && teamsCache.flat().every(p => players.includes(p)) ? teamsCache : makeTeams(fishCfg.teams);
   const draw = () => {
-    teamsCache = teams;
+    const teams = syncTeams(fishCfg.teams);
+    sendAll(n => ({ card: null, view: { v: 'wait', em: '🐟', msg: `Fishbowl — you're on the ${TEAM_NAMES[teams.findIndex(t => t.includes(n))] || ''} team` } }));
     view(`${topBar('Fishbowl', 'Setup')}
       <div class="grid g2"><div class="card">
         ${stepper('Teams', '', fishCfg.teams, 'nteams', 2, 4)}
         ${stepper('Seconds per turn', '', fishCfg.secs, 'secs', 20, 180)}
         <div class="stepper" style="flex-wrap:wrap"><div><div class="nm">Where do the words come from?</div></div></div>
-        <div class="seg" style="width:100%"><button class="${fishCfg.source === 'pass' ? 'on' : ''}" data-a="src" data-v="pass">✍️ Everyone types on this device</button><button class="${fishCfg.source === 'deck' ? 'on' : ''}" data-a="src" data-v="deck">🎲 Ready-made words</button><button class="${fishCfg.source === 'paper' ? 'on' : ''}" data-a="src" data-v="paper">📝 Real paper slips</button></div>
-        <p class="small" style="margin-top:10px">${{ pass: 'Pass the device around — each person secretly adds their words.', deck: 'Skip writing — the app picks fun words (celebs, movies, actions, things).', paper: 'Everyone writes on paper and drops it in a real bowl. The app only runs the timer & score.' }[fishCfg.source]}</p>
+        <div class="seg" style="width:100%"><button class="${fishCfg.source === 'pass' ? 'on' : ''}" data-a="src" data-v="pass">✍️ Everyone writes${live() ? ' (📱 phones)' : ''}</button><button class="${fishCfg.source === 'deck' ? 'on' : ''}" data-a="src" data-v="deck">🎲 Ready-made words</button><button class="${fishCfg.source === 'paper' ? 'on' : ''}" data-a="src" data-v="paper">📝 Real paper slips</button></div>
+        <p class="small" style="margin-top:10px">${{ pass: live() ? 'People with phones type their words on their phone; anyone else adds them on this device.' : 'Pass the device around — each person secretly adds their words. (Open a room on the Players screen to let people type on their own phones.)', deck: 'Skip writing — the app picks fun words (celebs, movies, actions, things).', paper: 'Everyone writes on paper and drops it in a real bowl. The app only runs the timer & score.' }[fishCfg.source]}</p>
         ${fishCfg.source !== 'paper' ? stepper(fishCfg.source === 'pass' ? 'Words per person' : 'Words (per player)', fishCfg.source === 'deck' ? `${fishCfg.per * players.length} words total` : '', fishCfg.per, 'per', 1, 6) : ''}
       </div>
       <div class="card"><h3>📖 How to play</h3><ul class="rules">
         <li>Teams take turns. One clue-giver pulls words from the bowl and their team guesses as many as possible before time runs out.</li>
         <li>The <b>same words</b> are used in all three rounds: <b>${ROUNDS.map(r => r.em + ' ' + r.n).join('</b>, <b>')}</b>.</li>
         <li>A round ends when the bowl is empty. By round 3 everyone knows the words — and the inside jokes begin.</li>
+        <li>📱 If the clue-giver has joined from their phone, the words appear on <b>their phone</b> and the big screen shows the timer.</li>
         <li>Skipping puts the word back in the bowl.</li></ul></div></div>
       <div class="row" style="margin-top:14px"><h3 class="grow">Teams</h3><button data-a="shuf">🔀 Shuffle</button></div>
       <div style="margin-top:10px">${teamEditor(teams, TEAM_COLORS, TEAM_NAMES.map(n => n + ' team'))}</div>
       <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${teams.some(t => t.length < 2) ? 'disabled' : ''}>${fishCfg.source === 'pass' ? 'Collect words →' : 'Start →'}</button></div>`, {
       home,
-      nteams(v) { fishCfg.teams += +v; teams = makeTeams(fishCfg.teams); draw(); },
+      nteams(v) { fishCfg.teams += +v; teamsCache = makeTeams(fishCfg.teams); draw(); },
       secs(v) { fishCfg.secs = Math.min(180, Math.max(20, fishCfg.secs + v * 10)); draw(); },
       per(v) { fishCfg.per += +v; draw(); },
       src(v) { fishCfg.source = v; draw(); },
-      shuf() { teams = makeTeams(fishCfg.teams); draw(); },
-      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teams[t].splice(p, 1); teams[(t + 1) % teams.length].push(x); draw(); },
+      shuf() { teamsCache = makeTeams(fishCfg.teams); draw(); },
+      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teamsCache[t].splice(p, 1); teamsCache[(t + 1) % teamsCache.length].push(x); draw(); },
       start() {
         store.set('fishCfg', fishCfg);
+        const teams = teamsCache.map(t => t.slice());
         if (fishCfg.source === 'deck') fishPlay(teams, pickN(FISH_DECK, Math.min(FISH_DECK.length, fishCfg.per * players.length)));
         else if (fishCfg.source === 'paper') fishPlay(teams, null);
         else fishCollect(teams);
       }
-    });
+    }, { roster: draw });
   };
   draw();
 }
 function fishCollect(teams) {
   const words = {}; // name -> [words]
-  const all = teams.flat();
+  let all = teams.flat();
+  // someone who joins from their phone while words are being collected gets a team and can write too
+  const addLate = () => {
+    players.forEach(p => { if (!all.includes(p) && isOn(p)) teams.reduce((a, b) => b.length < a.length ? b : a).push(p); });
+    all = teams.flat();
+  };
+  const inBowl = { v: 'info', em: '🐟', big: 'In the bowl!', desc: 'Thanks — your words are in. Watch the big screen.', c: 'var(--fish)' };
+  const phones = () => all.forEach(n => send(n, { view: words[n] ? inBowl : { v: 'words', n: fishCfg.per } }));
+  const store1 = (name, m) => {
+    if (m.a !== 'words' || !all.includes(name) || !Array.isArray(m.words)) return false;
+    const ws = m.words.map(w => String(w).trim().slice(0, 40)).filter(Boolean).slice(0, fishCfg.per);
+    if (!ws.length) return false;
+    words[name] = ws; send(name, { view: inBowl }); ding(); return true;
+  };
   const list = () => {
+    addLate(); phones();
     const total = Object.values(words).flat().length;
     view(`${topBar('Fill the bowl', 'Fishbowl', 'back')}
-      <div class="card"><p style="margin-top:0">Pass the device around. Tap your name and secretly add <b>${fishCfg.per}</b> word${fishCfg.per > 1 ? 's' : ''} or phrases — a famous person, a movie, an object, an action, an inside joke…</p>
-      <div class="names">${all.map(n => `<button class="name ${words[n] ? 'done' : ''}" data-a="pick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      ${live() ? `<div class="card" style="border-color:var(--fish)"><h3>📱 Everyone: type your words on your own phone</h3>
+        <p class="small" style="margin-bottom:0">The word boxes pop up on every joined phone. Not joined yet? Scan the code below or enter room <b style="color:var(--text)">${net.room}</b>. 📱 ${all.filter(isOn).length} of ${all.length} connected.</p></div>${roomPanel()}`
+      : `<div class="card" style="border-color:var(--fish)"><div class="row"><div class="grow" style="min-width:220px"><h3>📱 Let everyone write on their own phone</h3>
+        <p class="small" style="margin-bottom:0">Open a room: people scan a QR code, type their name, and secretly type their words on their own phone. No passing the device around.</p></div>
+        <button class="btn-p" data-a="openroom">Open a room</button></div></div>`}
+      <div class="card"><p style="margin-top:0">${live() ? 'No phone? ' : ''}Tap your name and secretly add <b>${fishCfg.per}</b> word${fishCfg.per > 1 ? 's' : ''} or phrases on this device — a famous person, a movie, an object, an action, an inside joke…</p>
+      <div class="names">${all.map(n => `<button class="name ${words[n] ? 'done' : ''}" data-a="pick" data-v="${esc(n)}">${isOn(n) && !words[n] ? '📱 ' : ''}${esc(n)}</button>`).join('')}</div>
       <p class="small center" style="margin-top:14px">🐟 ${total} words in the bowl · ${Object.keys(words).length} of ${all.length} people done</p></div>
       <div class="row end" style="margin-top:16px"><button data-a="fill">🎲 Top up with ready-made words</button><button class="btn-p btn-lg" data-a="go" ${total < 4 ? 'disabled' : ''}>Start playing →</button></div>`, {
       back: fishSetup,
+      ...roomActs(list),
       pick(n) { entry(n); },
       fill() {
         const missing = all.filter(n => !words[n]);
         if (!missing.length) return toast('Everyone has added words already');
+        if (!confirm(`Add ready-made words for the ${missing.length} people who haven't written any yet?`)) return;
         const used = new Set(Object.values(words).flat().map(w => w.toLowerCase()));
         const extra = shuffle(FISH_DECK.filter(w => !used.has(w.toLowerCase())));
         missing.forEach(n => words[n] = extra.splice(0, fishCfg.per));
@@ -761,7 +1177,7 @@ function fishCollect(teams) {
         if (missing && !confirm(`${missing} people haven't added words. Start anyway?`)) return;
         fishPlay(teams, Object.values(words).flat());
       }
-    });
+    }, { act(n, m) { if (store1(n, m)) list(); }, roster: list });
   };
   const entry = n => {
     view(`<div class="reveal-wrap"><div class="tag">Your turn</div><h1>${esc(n)}</h1><p>Everyone else, no peeking 🙈</p>
@@ -771,9 +1187,9 @@ function fishCollect(teams) {
       save() {
         const ws = Array.from({ length: fishCfg.per }, (_, i) => $('#w' + i).value.trim()).filter(Boolean);
         if (ws.length < fishCfg.per) return toast(`Please add ${fishCfg.per} word${fishCfg.per > 1 ? 's' : ''}`);
-        words[n] = ws; list();
+        words[n] = ws; send(n, { view: inBowl }); list();
       }
-    });
+    }, { act: store1 });
     setTimeout(() => $('#w0')?.focus(), 50);
   };
   list();
@@ -787,57 +1203,83 @@ function fishPlay(teams, words) {
   const scoreboard = (hl = -1) => `<div class="sb">${teams.map((_, t) => `<div class="t ${hl === t ? 'on' : ''}" style="--c:${color(t)}"><div class="n">${TEAM_NAMES[t]}</div><div class="s">${total(t)}</div></div>`).join('')}</div>`;
   const pills = () => `<div class="round-pill">${ROUNDS.map((r, i) => `<span class="${i === st.round ? 'on' : i < st.round ? 'past' : ''}">${r.em} ${i + 1}. ${r.n}</span>`).join('')}</div>`;
   const quit = () => { if (confirm('End this game?')) fishSetup(); };
+  const scoreTxt = () => teams.map((_, t) => `${TEAM_NAMES[t]} ${total(t)}`).join(' · ');
   const pre = () => {
     const t = st.team, team = teams[t], giver = team[st.giver[t] % team.length];
     const secs = st.carry ?? fishCfg.secs;
     const R = ROUNDS[st.round];
+    sendAll(n => n === giver ? { card: null, view: { v: 'giver', started: false, team: TEAM_NAMES[t], c: color(t), round: R.n, rule: R.r, em: R.em, secs, paper } }
+      : { card: null, view: { v: 'wait', em: R.em, msg: `${TEAM_NAMES[t]} team is up — ${giver} gives the clues. (${scoreTxt()})` } });
     view(`${topBar('Fishbowl', 'Round ' + (st.round + 1) + ' of 3', 'quit')}
       ${pills()}
       <div class="reveal-wrap" style="min-height:50vh"><div class="tag" style="background:${color(t)};color:#fff">${TEAM_NAMES[t]} team</div>
       <h1>${esc(giver)}, you're up!</h1>
       <p style="font-size:19px;max-width:560px">${R.em} <b style="color:var(--text)">${R.n}:</b> ${R.r}</p>
-      <p>Hold the device so only you can see it. ${paper ? 'Grab a slip from the bowl.' : `🐟 ${st.bowl.length} words left in the bowl.`}</p>
+      <p>${isOn(giver) ? `📱 ${esc(giver)} can press Start on their phone — the words will appear there.` : `Hold the device so only you can see it. ${paper ? 'Grab a slip from the bowl.' : `🐟 ${st.bowl.length} words left in the bowl.`}`}</p>
       <button class="btn-g btn-lg" data-a="go">▶ Start ${secs}s</button>
       ${team.length > 1 ? '<button class="btn-ghost btn-sm" data-a="skipg">Someone else gives clues</button>' : ''}</div>
-      ${scoreboard(t)}`, { quit, go: turn, skipg() { st.giver[t]++; pre(); } });
+      ${scoreboard(t)}`, { quit, go: turn, skipg() { st.giver[t]++; pre(); } }, { act(n, m) { if (n === giver && m.a === 'start') turn(); }, roster: pre });
   };
   const turn = () => {
-    const t = st.team;
+    const t = st.team, team = teams[t], giver = team[st.giver[t] % team.length];
     const secs = st.carry ?? fishCfg.secs; st.carry = null;
     const end = Date.now() + secs * 1000;
-    let cur = null, got = [], timer;
+    let cur = null, got = [], timer, over = false, hostShow = !isOn(giver);
     const next = () => { cur = st.bowl.shift() ?? null; };
     if (!paper) next();
-    const draw = () => view(`<div class="row" style="margin-bottom:8px"><span class="tag" style="background:${color(t)};color:#fff">${TEAM_NAMES[t]}</span><span class="tag">${ROUNDS[st.round].em} ${ROUNDS[st.round].n}</span><span class="grow"></span><span class="tag">+${got.length} this turn</span></div>
-      <div class="tbar"><i id="bar" style="width:100%"></i></div>
-      <div class="reveal-wrap" style="min-height:52vh"><div class="timer" id="tm">${secs}</div>
-      ${paper ? '<p style="font-size:20px">Pull slips from the bowl and give clues!</p>' : `<div class="word">${esc(cur)}</div><p class="small">🐟 ${st.bowl.length} more in the bowl</p>`}</div>
-      <div class="row center">${paper ? '<button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got one! +1</button><button class="btn-lg" data-a="undo">↩ Undo</button><button class="btn-ghost" data-a="empty">Bowl is empty</button>'
-        : '<button class="btn-lg" data-a="skip" style="min-width:150px">⏭ Skip</button><button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got it!</button>'}</div>`, {
-      got() {
-        ding(); st.scores[t][st.round]++;
-        if (paper) { got.push(1); return draw(); }
-        got.push(cur);
-        if (!st.bowl.length) return finish(true);
-        next(); draw();
-      },
-      undo() { if (got.length) { got.pop(); st.scores[t][st.round]--; draw(); } },
-      skip() { beep(400, .1, 'triangle'); st.bowl.push(cur); next(); draw(); },
-      empty() { finish(true); }
-    });
+    const gotIt = () => {
+      if (over) return;
+      ding(); st.scores[t][st.round]++;
+      if (paper) { got.push(1); return draw(); }
+      got.push(cur);
+      if (!st.bowl.length) return finish(true);
+      next(); draw();
+    };
+    const skip = () => { if (over || paper) return; beep(400, .1, 'triangle'); st.bowl.push(cur); next(); draw(); };
+    const phones = () => sendAll(n => n === giver
+      ? { view: { v: 'giver', started: true, word: paper ? null : cur, paper, left: end - Date.now(), team: TEAM_NAMES[t], c: color(t), round: ROUNDS[st.round].n, em: ROUNDS[st.round].em, bowl: st.bowl.length, got: got.length } }
+      : { view: { v: 'wait', em: '⏱️', msg: `${TEAM_NAMES[t]} team is guessing! ${giver} is giving clues.` } });
+    const draw = () => {
+      if (over) return;
+      phones();
+      const now = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const showWord = !paper && hostShow;
+      view(`<div class="row" style="margin-bottom:8px"><span class="tag" style="background:${color(t)};color:#fff">${TEAM_NAMES[t]}</span><span class="tag">${ROUNDS[st.round].em} ${ROUNDS[st.round].n}</span><span class="grow"></span><span class="tag">+${got.length} this turn</span></div>
+        <div class="tbar"><i id="bar" style="width:${Math.max(0, (end - Date.now()) / (secs * 1000) * 100)}%"></i></div>
+        <div class="reveal-wrap" style="min-height:52vh"><div class="timer ${now <= 10 ? 'low' : ''}" id="tm">${now}</div>
+        ${paper ? '<p style="font-size:20px">Pull slips from the bowl and give clues!</p>'
+          : showWord ? `<div class="word">${esc(cur)}</div><p class="small">🐟 ${st.bowl.length} more in the bowl</p>`
+          : `<h2>📱 ${esc(giver)} has the words on their phone</h2><p>🐟 ${st.bowl.length + 1} left in the bowl · <b style="color:var(--text)">${got.length}</b> guessed so far</p>`}</div>
+        <div class="row center">${paper ? '<button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got one! +1</button><button class="btn-lg" data-a="undo">↩ Undo</button><button class="btn-ghost" data-a="empty">Bowl is empty</button>'
+          : showWord ? '<button class="btn-lg" data-a="skip" style="min-width:150px">⏭ Skip</button><button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got it!</button>'
+          : '<button class="btn-ghost btn-sm" data-a="here">Phone trouble? Show the words on this screen instead</button>'}</div>`, {
+        got: gotIt, skip,
+        undo() { if (got.length) { got.pop(); st.scores[t][st.round]--; draw(); } },
+        empty() { finish(true); },
+        here() { hostShow = true; draw(); }
+      }, {
+        act(n, m) {
+          if (n !== giver) return;
+          if (m.a === 'got' && (paper || m.w === cur)) gotIt();
+          if (m.a === 'skip' && m.w === cur) skip();
+        }
+      });
+    };
     const finish = emptied => {
+      if (over) return; over = true;
       clearInterval(timer);
       const left = Math.max(0, Math.round((end - Date.now()) / 1000));
       if (!emptied && cur !== null && !paper) st.bowl.push(cur);
       if (!paper) st.bowl = shuffle(st.bowl);
       st.giver[t]++;
       if (emptied) {
-        // round over; same team carries leftover time into the next round
+        // round over; the same team carries its leftover time into the next round
         if (st.round === 2) return fishEnd();
         st.round++;
         if (!paper) st.bowl = shuffle(words);
         st.carry = left >= 5 ? left : null;
         if (st.carry) st.giver[t]--; else st.team = (t + 1) % teams.length;
+        sendAll(() => ({ view: { v: 'info', em: '🎉', big: `Round ${st.round} done!`, desc: `Next: ${ROUNDS[st.round].em} ${ROUNDS[st.round].n} — ${ROUNDS[st.round].r} (${scoreTxt()})`, c: 'var(--fish)' } }));
         view(`${topBar('Round ' + st.round + ' complete!', 'Fishbowl', 'quit')}<div class="reveal-wrap" style="min-height:40vh"><div class="em" style="font-size:70px">🎉</div>
           <h1>Bowl empty!</h1><p style="font-size:19px">Next: ${ROUNDS[st.round].em} <b style="color:var(--text)">${ROUNDS[st.round].n}</b> — ${ROUNDS[st.round].r}</p>
           ${st.carry ? `<p>${TEAM_NAMES[t]} team keeps going with ${st.carry}s left.</p>` : ''}${paper ? '<p>Put all the slips back in the bowl!</p>' : ''}
@@ -846,10 +1288,11 @@ function fishPlay(teams, words) {
       }
       buzzer();
       st.team = (t + 1) % teams.length;
+      sendAll(() => ({ view: { v: 'info', em: '⏰', big: "Time's up!", desc: `${TEAM_NAMES[t]} team got ${got.length}. (${scoreTxt()})`, c: color(t) } }));
       view(`<div class="reveal-wrap" style="min-height:40vh"><div class="em" style="font-size:70px">⏰</div><h1>Time's up!</h1>
         <p style="font-size:20px">${TEAM_NAMES[t]} team got <b style="color:var(--text)">${got.length}</b></p>
         ${!paper && got.length ? `<div class="chips" style="justify-content:center">${got.map(w => `<span class="chip plain">${esc(w)}</span>`).join('')}</div>` : ''}
-        <button class="btn-p btn-lg" data-a="n">Pass to ${TEAM_NAMES[st.team]} team →</button></div>${scoreboard()}`, { n: pre });
+        <button class="btn-p btn-lg" data-a="n">Next: ${TEAM_NAMES[st.team]} team →</button></div>${scoreboard()}`, { n: pre });
     };
     draw();
     timer = setInterval(() => {
@@ -860,13 +1303,14 @@ function fishPlay(teams, words) {
       if (s <= 5 && s > 0 && ms % 1000 > 750) beep(660, .06);
       if (ms <= 0) finish(false);
     }, 250);
-    cleanup.push(() => clearInterval(timer));
   };
   const fishEnd = () => {
     inGame = false; ding();
     const best = Math.max(...teams.map((_, t) => total(t)));
     const winners = teams.map((_, t) => t).filter(t => total(t) === best);
-    view(`${topBar('Final scores', 'Fishbowl')}<div class="banner" style="background:color-mix(in srgb,${color(winners[0])} 22%,var(--card));color:${color(winners[0])}">🏆 ${winners.map(t => TEAM_NAMES[t]).join(' & ')} ${winners.length > 1 ? 'tie' : 'team wins'}!</div>
+    const msg = `🏆 ${winners.map(t => TEAM_NAMES[t]).join(' & ')} ${winners.length > 1 ? 'tie' : 'team wins'}!`;
+    sendAll(() => ({ view: { v: 'info', em: '🏆', big: msg.replace('🏆 ', ''), desc: scoreTxt(), c: color(winners[0]) } }));
+    view(`${topBar('Final scores', 'Fishbowl')}<div class="banner" style="background:color-mix(in srgb,${color(winners[0])} 22%,var(--card));color:${color(winners[0])}">${msg}</div>
       <div class="card" style="margin-top:14px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:18px"><tr style="color:var(--mute)"><td></td>${ROUNDS.map(r => `<td class="center">${r.em}</td>`).join('')}<td class="center"><b>Total</b></td></tr>
       ${teams.map((_, t) => `<tr><td style="color:${color(t)};font-weight:800;padding:8px 0">${TEAM_NAMES[t]}</td>${st.scores[t].map(s => `<td class="center">${s}</td>`).join('')}<td class="center"><b>${total(t)}</b></td></tr>`).join('')}</table></div>
       <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: fishSetup });
@@ -900,7 +1344,7 @@ function impSetup() {
     hint(v) { impCfg.hint = v === '1'; impSetup(); },
     cat(c) { impCfg.cat = c; impSetup(); },
     start() { store.set('impCfg', impCfg); impRound(); }
-  });
+  }, { roster: impSetup });
 }
 function impRound() {
   const cats = Object.keys(IMP_CATS);
@@ -920,6 +1364,9 @@ function impPlay(word, cat, imps) {
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const draw = () => {
     clearInterval(tick);
+    sendAll(() => ({ view: shown
+      ? { v: 'info', em: '🎭', big: `${imps.join(' & ')}`, desc: `${imps.length > 1 ? 'were the imposters' : 'was the imposter'}. The word was “${word}”.`, c: 'var(--mafia)' }
+      : { v: 'wait', em: '🗣️', msg: `${first} starts, then go ${dir}. One word each!` } }));
     const left = end ? Math.max(0, Math.round((end - Date.now()) / 1000)) : impCfg.secs;
     view(`${topBar('Imposter', 'Category: ' + (impCfg.hint ? cat : 'secret'), 'quit')}
       <div class="card center"><p style="margin:0">First clue from</p><h1 style="color:var(--imp)">${esc(first)}</h1><p style="font-size:18px">then go <b style="color:var(--text)">${dir}</b>. One word each, 2–3 laps.</p></div>
@@ -949,9 +1396,14 @@ function impPlay(word, cat, imps) {
 
 /* ============ boot ============ */
 function boot() {
-  const m = location.hash.match(/^#v=(.+)$/);
+  const h = location.hash;
+  const j = h.match(/^#join=([A-Za-z]{4})(?:&b=(\d))?/);
+  if (j) { if (net.role === 'phone' && net.room === j[1].toUpperCase()) return; return phoneJoin(j[1], j[2]); }
+  const m = h.match(/^#v=(.+)$/);
   if (m) { try { return playerLink(dec(m[1])); } catch (e) { console.warn(e); toast('That link looks broken'); } }
+  if (net.role === 'phone') { try { net.client?.end(true); } catch {} net.client = null; net.role = null; }
   home();
+  if (!net.role && store.get('roomOpen', false)) hostOpen().then(() => net.hooks.roster?.()).catch(() => { hostClose(); });
 }
 window.addEventListener('hashchange', boot);
 boot();
