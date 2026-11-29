@@ -316,38 +316,65 @@ function drawQR(url) {
 // The big screen (host) is in charge of the game. Phones send "join" and "act" messages up;
 // the host sends each phone its own private state (secret card + what to show). Nothing is stored on a server
 // beyond the latest message per topic, and messages are lightly scrambled.
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+// Several free public relays are used at once, so if one is down or blocked on someone's Wi-Fi / mobile network, the others carry the game.
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 const QS = new URLSearchParams(location.search);
-const net = { role: null, room: null, b: 0, client: null, status: 'off', ids: {}, priv: {}, last: {}, hooks: {}, onConnect: null };
-const brokerUrl = () => QS.get('broker') || BROKERS[net.b] || BROKERS[0];
+const net = { role: null, room: null, b: 0, client: null, status: 'off', ids: {}, priv: {}, last: {}, hooks: {}, onConnect: null, topics: [], seen: new Set(), seq: {}, lastSeen: {} };
+const brokerUrls = () => QS.get('broker') ? QS.get('broker').split(',') : BROKERS;
 const T = s => `partynight/v1/${net.room}/${s}`;
 const rid = () => Math.random().toString(36).slice(2, 12);
+let mcount = 0;
 const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rand(24)]).join('');
-const joinUrl = () => baseUrl() + '#join=' + net.room + (net.b ? '&b=' + net.b : '');
+const joinUrl = () => baseUrl() + '#join=' + net.room;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 function loadMqtt() {
   if (window.mqtt) return Promise.resolve();
-  return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
-    s.onload = res; s.onerror = () => rej(new Error('no mqtt')); document.head.appendChild(s);
-  });
+  return loadScript('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js')
+    .catch(() => loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'));
 }
 function connect(onMsg) {
   return loadMqtt().then(() => new Promise((res, rej) => {
     try { net.client?.end(true); } catch {}
-    const c = mqtt.connect(brokerUrl(), { clientId: 'pn_' + rid(), clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
-    net.client = c; setStatus('connecting');
-    let done = false;
-    c.on('connect', () => { setStatus('on'); if (!done) { done = true; res(); } else net.onConnect?.(); });
-    c.on('reconnect', () => setStatus('connecting'));
-    c.on('offline', () => setStatus('off'));
-    c.on('error', e => console.warn('relay', e));
-    c.on('message', (topic, buf) => { let m; try { m = dec(buf.toString()); } catch { return; } onMsg(topic, m); });
-    setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch {} setStatus('off'); rej(new Error('timeout')); } }, 12000);
+    net.topics = []; net.seen = new Set(); net.seq = {};
+    let done = false, list = [];
+    const refresh = () => setStatus(list.some(c => c.connected) ? 'on' : 'connecting');
+    const handle = (topic, buf) => {
+      let m; try { m = dec(buf.toString()); } catch { return; }
+      if (m._m) { if (net.seen.has(m._m)) return; net.seen.add(m._m); if (net.seen.size > 4000) net.seen = new Set([...net.seen].slice(-2000)); }
+      if (m._s) { if (m._s < (net.seq[topic] || 0)) return; net.seq[topic] = m._s; }
+      onMsg(topic, m);
+    };
+    list = brokerUrls().map(url => {
+      const c = mqtt.connect(url, { clientId: 'pn_' + rid(), clean: true, reconnectPeriod: 3000, connectTimeout: 10000, keepalive: 20 });
+      c.on('connect', () => {
+        if (net.topics.length) c.subscribe(net.topics, { qos: 1 });
+        refresh();
+        if (!done) { done = true; res(); } else net.onConnect?.();
+      });
+      ['reconnect', 'offline', 'close'].forEach(ev => c.on(ev, refresh));
+      c.on('error', e => console.warn('relay', url, e && e.message));
+      c.on('message', handle);
+      return c;
+    });
+    net.client = { list, end(f) { list.forEach(c => { try { c.end(f); } catch {} }); }, wake() { list.forEach(c => { if (!c.connected && !c.disconnecting) try { c.reconnect(); } catch {} }); } };
+    setStatus('connecting');
+    setTimeout(() => { if (!done) { done = true; net.client.end(true); net.client = null; setStatus('off'); rej(new Error('timeout')); } }, 15000);
   }));
 }
+function sub(topics) { net.topics.push(...topics); net.client?.list.forEach(c => { if (c.connected) c.subscribe(topics, { qos: 1 }); }); }
 function setStatus(s) { net.status = s; document.querySelectorAll('.dot[data-net]').forEach(d => d.className = 'dot ' + s); }
 const netDot = () => `<span class="dot ${net.status}" data-net></span>`;
-function pub(topic, obj, retain = true) { net.client?.publish(T(topic), enc(obj), { qos: 1, retain }); }
+function pub(topic, obj, retain = true) {
+  if (!net.client) return;
+  const payload = enc({ ...obj, _m: rid() + (mcount++).toString(36), _s: retain ? Date.now() * 1000 + (mcount % 1000) : undefined });
+  net.client.list.forEach(c => { try { c.publish(T(topic), payload, { qos: 1, retain }); } catch {} });
+}
+// phones lock their screen / switch apps: reconnect and say hello again as soon as they're back
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !net.client) return;
+  net.client.wake();
+  if (net.role === 'phone') sendJoin(); else if (net.role === 'host') pubRoster();
+});
 
 /* ---- host side ---- */
 const live = () => net.role === 'host' && !!net.client;
@@ -360,8 +387,10 @@ async function hostOpen(fresh) {
   net.ids = fresh ? {} : store.get('ids_' + net.room, {});
   net.priv = {}; net.last = {};
   store.set('room', net.room); store.set('roomOpen', true);
+  net.lastSeen = {};
   await connect((topic, m) => { if (topic === T('up')) hostUp(m); });
-  net.client.subscribe(T('up'), { qos: 1 });
+  sub([T('up')]);
+  net.onConnect = pubRoster;
   pubRoster();
 }
 function hostClose() {
@@ -372,6 +401,8 @@ function hostClose() {
 function pubRoster() { if (live()) pub('pub', { roster: players, on: [...Object.keys(net.ids), ...(hostName ? [hostName] : [])] }); }
 function hostUp(m) {
   if (!m || !m.id) return;
+  net.lastSeen[m.id] = Date.now();
+  if (m.t === 'hb') { if (!Object.values(net.ids).includes(m.id)) sendId(m.id, { rejoin: Date.now() }, true); return; }
   if (m.t === 'join') {
     let name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
     if (!name) return;
@@ -379,7 +410,15 @@ function hostUp(m) {
     const curName = Object.keys(net.ids).find(n => net.ids[n] === m.id) || '';
     const reject = msg => sendId(m.id, { name: curName, reject: msg, rt: Date.now() }, true);
     if (ex && isMe(ex)) return reject(`${ex} is playing on the host's device. Pick a different name.`);
-    if (ex && net.ids[ex] && net.ids[ex] !== m.id) return reject(`${ex} is already playing on another phone. If that's really you, ask the host to remove that name first.`);
+    if (ex && net.ids[ex] && net.ids[ex] !== m.id) {
+      const old = net.ids[ex];
+      if (Date.now() - (net.lastSeen[old] || 0) < 25000) return reject(`${ex} is already playing on another phone that's still connected. If that's really you, close the game there first (or ask the host to remove the name).`);
+      // the old phone/browser has gone quiet, so this is the same person on a new one: move the name (and their card) across
+      const prev = net.priv[old];
+      sendId(old, { kicked: true, card: null, view: null }, true);
+      delete net.ids[ex];
+      if (prev) net.priv[m.id] = { ...prev, kicked: false };
+    }
     if (curName && curName.toLowerCase() !== name.toLowerCase() && net.priv[m.id]?.card) return reject(`You can't switch names during a game — you're ${curName}.`);
     if (ex) name = ex; else { players.push(name); savePlayers(); }
     for (const [n, i] of Object.entries(net.ids)) if (i === m.id && n !== name) delete net.ids[n];
@@ -454,24 +493,36 @@ async function phoneJoin(code, b) {
   view(`<div class="phone reveal-wrap"><div class="tag">Room</div><div class="code">${esc(net.room)}</div><p>Connecting…</p></div>`);
   try {
     await connect(phoneMsg);
-    net.client.subscribe([T('pub'), T('p/' + me.id)], { qos: 1 });
+    sub([T('pub'), T('p/' + me.id)]);
   } catch {
-    view(`<div class="phone reveal-wrap"><div class="em" style="font-size:60px">📡</div><h2>Couldn't connect</h2><p>Check your internet connection and try again.</p>
+    view(`<div class="phone reveal-wrap"><div class="em" style="font-size:60px">📡</div><h2>Couldn't connect</h2>
+      <p>Check your internet and try again. If you're on Wi-Fi, try switching to mobile data (or the other way round) — some networks block game connections.</p>
       <button class="btn-p btn-lg" data-a="retry">Try again</button><button class="btn-ghost" data-a="home">Back</button></div>`, { retry: () => phoneJoin(code, b), home: leavePhone });
     return;
   }
   net.onConnect = sendJoin;
   sendJoin();
   phoneRender(true);
+  // keep in touch with the host: resend "join" until the host answers, and a heartbeat so the host knows we're here
+  clearInterval(ph.hb); let k = 0;
+  ph.hb = setInterval(() => {
+    if (net.role !== 'phone' || !net.client) return clearInterval(ph.hb);
+    k++;
+    if (me.name && (!ph.mine || ph.mine.name !== me.name)) sendJoin();
+    else if (k % 3 === 0) pub('up', { t: 'hb', id: me.id }, false);
+  }, 3000);
 }
 function leavePhone() { try { net.client?.end(true); } catch {} net.client = null; net.role = null; inGame = false; history.replaceState(null, '', baseUrl()); home(); }
 function phoneMsg(topic, m) {
   if (topic === T('pub')) {
     ph.pub = m;
+    // host restarted or missed us: introduce ourselves again
+    if (me.name && ph.mine && !(m.on || []).includes(me.name)) sendJoin();
     if (!me.name && document.activeElement?.id !== 'myname') phoneJoinScreen();
     return;
   }
   if (topic === T('p/' + me.id)) {
+    if (m.rejoin && m.rejoin !== ph.rejoin) { ph.rejoin = m.rejoin; sendJoin(); }
     if (m.kicked) {
       if (ph.mine && !ph.mine.kicked) toast('The host removed you from the list');
       ph.mine = null; me.name = ''; saveMe(); return phoneJoinScreen();
