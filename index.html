@@ -555,6 +555,10 @@ const SPY_DESI = `CHAI SAMOSA BIRYANI DOSA IDLI JALEBI LADDOO BARFI KULFI LASSI 
 const SPY_SETS = { desi: () => SPY_DESI, classic: () => SPY_WORDS, mix: () => [...SPY_DESI, ...SPY_WORDS] };
 let spyWords = store.get('spyWords', 'desi');
 
+const FISH_DESI = ["Shah Rukh Khan", "Amitabh Bachchan", "Salman Khan", "Aamir Khan", "Deepika Padukone", "Priyanka Chopra", "Alia Bhatt", "Ranveer Singh", "Katrina Kaif", "Hrithik Roshan", "Rajinikanth", "Akshay Kumar", "Kareena Kapoor", "Madhuri Dixit", "Rekha", "Kajol", "Govinda", "Anil Kapoor", "Sunny Deol", "Dharmendra", "Nana Patekar", "Paresh Rawal", "Johnny Lever", "Kapil Sharma", "Gabbar Singh", "Mogambo", "Munna Bhai", "Circuit", "Babu Bhaiya", "Raju Rastogi", "Chatur", "Geet from Jab We Met", "Poo from K3G", "Rancho", "Bahubali", "Kattappa", "Pushpa", "Chulbul Pandey", "Singham", "Lata Mangeshkar", "Kishore Kumar", "Arijit Singh", "AR Rahman", "Diljit Dosanjh", "Badshah", "Honey Singh", "Sonu Nigam", "Asha Bhosle", "Virat Kohli", "Sachin Tendulkar", "MS Dhoni", "Rohit Sharma", "Kapil Dev", "Sourav Ganguly", "Neeraj Chopra", "PV Sindhu", "Mary Kom", "Milkha Singh", "Mahatma Gandhi", "Jawaharlal Nehru", "Sardar Patel", "APJ Abdul Kalam", "Indira Gandhi", "Narendra Modi", "Ratan Tata", "Mukesh Ambani", "Sundar Pichai", "Shakuntala Devi", "Chhota Bheem", "Motu Patlu", "Shaktimaan", "Mowgli", "Hanuman", "Lord Krishna", "Ravan", "Akbar and Birbal", "Tenali Raman", "Sholay", "Dilwale Dulhania Le Jayenge", "3 Idiots", "Lagaan", "Kabhi Khushi Kabhie Gham", "Kuch Kuch Hota Hai", "Dangal", "Hera Pheri", "Andaz Apna Apna", "Zindagi Na Milegi Dobara", "Om Shanti Om", "Kal Ho Naa Ho", "Taare Zameen Par", "Gully Boy", "Chak De India", "Mughal-e-Azam", "RRR", "KBC", "Bigg Boss", "Taarak Mehta", "Indian Idol", "Mahabharat", "Ramayan", "CID", "Doordarshan", "Nirma girl", "Amul girl", "Pani puri", "Vada pav", "Pav bhaji", "Chole bhature", "Butter chicken", "Biryani", "Dosa", "Dhokla", "Jalebi", "Gulab jamun", "Rasgulla", "Maggi", "Masala chai", "Cutting chai", "Lassi", "Kulfi", "Momos", "Samosa", "Paan", "Thali", "Undhiyu", "Khandvi", "Thepla", "Garba", "Dandiya", "Diwali crackers", "Holi colours", "Rangoli", "Kite flying", "Raksha Bandhan", "Karva Chauth", "Ganesh visarjan", "Durga Puja", "Bhangra", "Naagin dance", "Sangeet night", "Mehendi ceremony", "Baraat", "Ghodi", "Pheras", "Vidaai", "Shaadi buffet", "Rishta aunty", "Arranged marriage", "Joint family", "Sasural", "Saas-bahu serial", "Kitchen politics", "Auto rickshaw", "Mumbai local train", "Dabbawala", "Chai tapri", "Traffic signal begging", "Honking", "Pressure cooker whistle", "Steel tiffin", "Chappal throw", "Mummy's slipper", "Dadi's nuskha", "Haldi doodh", "Nimbu mirchi", "Nazar", "Evil eye", "Kundli", "Mehendi on hands", "Bindi", "Mangalsutra", "Saree draping", "Turban tying", "Taj Mahal", "Gateway of India", "India Gate", "Qutub Minar", "Golden Temple", "Marine Drive", "Goa beach", "Kashmir", "Ladakh bike trip", "Kerala houseboat", "Varanasi ghats", "Rann of Kutch", "Statue of Unity", "Ganga aarti", "Kumbh Mela", "IPL auction", "Cricket in the gully", "Antakshari", "Carrom", "Ludo", "Kabaddi", "Yoga", "Bollywood dance", "Jugaad", "Desi parents", "Log kya kahenge", "Sharma ji ka beta", "Engineering or doctor", "Board exams", "Tuition classes", "NRI cousin", "Monsoon", "Power cut", "Inverter", "Cooler", "Mosquito coil", "Bargaining", "Sale at Sarojini", "Wedding photographer", "Uncle dancing", "Aunty gossip", "WhatsApp good morning"];
+const FISH_SETS = { desi: () => FISH_DESI, classic: () => FISH_DECK, mix: () => [...FISH_DESI, ...FISH_DECK] };
+const fishDeck = () => (FISH_SETS[fishCfg.deck] || FISH_SETS.desi)();
+
 const FISH_DECK = `Taylor Swift|Shah Rukh Khan|Albert Einstein|Spider-Man|Harry Potter|Mickey Mouse|Cristiano Ronaldo|Lionel Messi|Beyoncé|Oprah Winfrey|Barack Obama|Queen Elizabeth|Elon Musk|Mona Lisa|Batman|Darth Vader|Shrek|Pikachu|Sherlock Holmes|Cleopatra|Napoleon|Mahatma Gandhi|Michael Jackson|Elvis Presley|Usain Bolt|Serena Williams|Virat Kohli|Sachin Tendulkar|Priyanka Chopra|Amitabh Bachchan|Steve Jobs|Bill Gates|Santa Claus|Tooth Fairy|Easter Bunny|Frankenstein|Dracula|Cinderella|Simba|Elsa|Mr. Bean|Charlie Chaplin|Gordon Ramsay|Dwayne Johnson|Tom Cruise|Leonardo DiCaprio|James Bond|Indiana Jones|Wonder Woman|Hulk|Yoda|Gollum|Titanic|Eiffel Tower|Taj Mahal|Statue of Liberty|Great Wall of China|Mount Everest|Disneyland|Las Vegas|The Moon|Bermuda Triangle|Jurassic Park|The Lion King|Game of Thrones|Friends|The Office|Instagram|Netflix|WhatsApp|Google|Wi-Fi|Selfie|Karaoke|Bungee jumping|Skydiving|Yoga|Sumo wrestling|Ballet|Moonwalk|Hula hoop|Brushing teeth|Parallel parking|Changing a diaper|Assembling IKEA furniture|Walking a dog|Blowing bubbles|Doing taxes|Wedding proposal|First date|Job interview|Speed bump|Traffic jam|Airport security|Roller coaster|Haunted house|Birthday cake|Pizza|Sushi|Biryani|Samosa|Chai|Popcorn|Hot dog|Chocolate fountain|Ice cream truck|Vending machine|Lawn mower|Microwave|Toaster|Umbrella|Sunglasses|Flip-flops|Tuxedo|High heels|Backpack|Passport|Alarm clock|Remote control|Rubik's cube|Lego|Monopoly|Chess|Fireworks|Rainbow|Tornado|Volcano|Snowball fight|Sandcastle|Campfire|Penguin|Giraffe|Kangaroo|Octopus|Sloth|Peacock|Mosquito|Unicorn|Dragon|Mermaid|Zombie|Vampire|Ninja|Pirate|Astronaut|Firefighter|Magician|Lifeguard|DJ|Mime|Referee|Dentist|Waiter|Plumber|Influencer|Grandma|Teenager|Cat video|Dad joke|Group photo|Spa day|Road trip|Black Friday|New Year's Eve|Diwali|Halloween|Valentine's Day|Olympics|World Cup|Oscars|Gym selfie|Hiccups|Sneezing|Sleepwalking|Snoring|Tightrope walker|Hide and seek|Musical chairs|Limbo|Tug of war`.split('|');
 
 const IMP_CATS = {
@@ -1089,6 +1093,7 @@ function spyKeyView(d) {
 
 /* ============ FISHBOWL ============ */
 let fishCfg = store.get('fishCfg', { teams: 2, per: 3, secs: 60, source: 'pass' });
+if (!fishCfg.deck) fishCfg.deck = 'desi';
 const TEAM_COLORS = ['#ff5a5f', '#3b8cff', '#2ee6b8', '#ffb84d'];
 const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Gold'];
 const ROUNDS = [
@@ -1107,7 +1112,9 @@ function fishSetup() {
         ${stepper('Seconds per turn', '', fishCfg.secs, 'secs', 20, 180)}
         <div class="stepper" style="flex-wrap:wrap"><div><div class="nm">Where do the words come from?</div></div></div>
         <div class="seg" style="width:100%"><button class="${fishCfg.source === 'pass' ? 'on' : ''}" data-a="src" data-v="pass">✍️ Everyone writes${live() ? ' (📱 phones)' : ''}</button><button class="${fishCfg.source === 'deck' ? 'on' : ''}" data-a="src" data-v="deck">🎲 Ready-made words</button><button class="${fishCfg.source === 'paper' ? 'on' : ''}" data-a="src" data-v="paper">📝 Real paper slips</button></div>
-        <p class="small" style="margin-top:10px">${{ pass: live() ? 'People with phones type their words on their phone; anyone else adds them on this device.' : 'Pass the device around — each person secretly adds their words. (Open a room on the Players screen to let people type on their own phones.)', deck: 'Skip writing — the app picks fun words (celebs, movies, actions, things).', paper: 'Everyone writes on paper and drops it in a real bowl. The app only runs the timer & score.' }[fishCfg.source]}</p>
+        <p class="small" style="margin-top:10px">${{ pass: live() ? 'People with phones type their words on their phone; anyone else adds them on this device.' : 'Pass the device around — each person secretly adds their words. (Open a room on the Players screen to let people type on their own phones.)', deck: 'Skip writing — the app picks fun words (celebs, movies, food, festivals, desi life…).', paper: 'Everyone writes on paper and drops it in a real bowl. The app only runs the timer & score.' }[fishCfg.source]}</p>
+        ${fishCfg.source !== 'paper' ? `<div class="stepper"><div><div class="nm">Ready-made words</div><div class="ds">${fishCfg.source === 'deck' ? 'Used for the whole bowl' : 'Used for “Top up” if someone doesn’t write'}</div></div>
+          <div class="seg">${[['desi', '🇮🇳 Desi'], ['classic', '🌍 Classic'], ['mix', '🔀 Mix']].map(([k, l]) => `<button class="${fishCfg.deck === k ? 'on' : ''}" data-a="deck" data-v="${k}">${l}</button>`).join('')}</div></div>` : ''}
         ${fishCfg.source !== 'paper' ? stepper(fishCfg.source === 'pass' ? 'Words per person' : 'Words (per player)', fishCfg.source === 'deck' ? `${fishCfg.per * players.length} words total` : '', fishCfg.per, 'per', 1, 6) : ''}
       </div>
       <div class="card"><h3>📖 How to play</h3><ul class="rules">
@@ -1124,12 +1131,13 @@ function fishSetup() {
       secs(v) { fishCfg.secs = Math.min(180, Math.max(20, fishCfg.secs + v * 10)); draw(); },
       per(v) { fishCfg.per += +v; draw(); },
       src(v) { fishCfg.source = v; draw(); },
+      deck(v) { fishCfg.deck = v; store.set('fishCfg', fishCfg); draw(); },
       shuf() { teamsCache = makeTeams(fishCfg.teams); draw(); },
       move(v) { const [t, p] = v.split(':').map(Number); const [x] = teamsCache[t].splice(p, 1); teamsCache[(t + 1) % teamsCache.length].push(x); draw(); },
       start() {
         store.set('fishCfg', fishCfg);
         const teams = teamsCache.map(t => t.slice());
-        if (fishCfg.source === 'deck') fishPlay(teams, pickN(FISH_DECK, Math.min(FISH_DECK.length, fishCfg.per * players.length)));
+        if (fishCfg.source === 'deck') fishPlay(teams, pickN(fishDeck(), Math.min(fishDeck().length, fishCfg.per * teams.flat().length)));
         else if (fishCfg.source === 'paper') fishPlay(teams, null);
         else fishCollect(teams);
       }
@@ -1174,7 +1182,7 @@ function fishCollect(teams) {
         if (!missing.length) return toast('Everyone has added words already');
         if (!confirm(`Add ready-made words for the ${missing.length} people who haven't written any yet?`)) return;
         const used = new Set(Object.values(words).flat().map(w => w.toLowerCase()));
-        const extra = shuffle(FISH_DECK.filter(w => !used.has(w.toLowerCase())));
+        const extra = shuffle(fishDeck().filter(w => !used.has(w.toLowerCase())));
         missing.forEach(n => words[n] = extra.splice(0, fishCfg.per));
         list(); toast(`Added words for ${missing.length} people`);
       },
