@@ -190,6 +190,55 @@ details.card summary{cursor:pointer;font-weight:700;font-size:17px}
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;padding:16px}
 .btn-me{background:linear-gradient(135deg,#7c5cff,#b18cff);color:#fff}
 @media (max-width:480px){.top{gap:8px}.top .roompill{padding:6px 8px;font-size:12px;gap:5px}.top .btn-me{padding:7px 9px;font-size:13px}.top .title h2{font-size:22px}.top .crumb{font-size:12px}}
+.secret .em{overflow-wrap:anywhere}
+/* desi touches */
+.toran{height:26px;margin:-16px -16px 6px;background:
+  radial-gradient(circle at 14px 2px,#ff9f1c 10px,transparent 11px) 0 0/28px 26px repeat-x,
+  radial-gradient(circle at 14px 2px,#ffd166 6px,transparent 7px) 0 0/28px 26px repeat-x,
+  linear-gradient(#2e8b57,#2e8b57) 0 0/100% 4px no-repeat;opacity:.95}
+.brand{font-size:clamp(38px,8vw,68px);font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#ffb84d,#ff4d6d 45%,#b18cff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.sect{display:flex;align-items:center;gap:10px;margin:26px 2px 4px}
+.sect h2{font-size:22px}.sect .tag{font-size:12px}
+.game .new{position:absolute;top:14px;right:14px;background:#ffb84d;color:#2b1700;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+.iconbtns{display:flex;gap:8px}
+/* housie */
+.prizebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg2);border:1.5px solid var(--line);padding:12px 14px}
+.prizebtn span{font-size:13px;color:var(--mute);font-weight:500}
+.prizebtn.on{border-color:var(--imp)}
+.hzgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-bottom:14px}
+@media (max-width:760px){.hzgrid{grid-template-columns:1fr}}
+.hzgrid .card+.card{margin-top:0}
+.ball{width:clamp(120px,22vw,190px);height:clamp(120px,22vw,190px);margin:4px auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(56px,11vw,96px);font-weight:800;color:#2b1700;background:radial-gradient(circle at 35% 30%,#fff6d8,#ffd166 45%,#ff9f1c);box-shadow:0 14px 40px -10px #ff9f1c,inset 0 -8px 18px #0002}
+.ball.small{width:96px;height:96px;font-size:46px}
+.ball.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.calltxt{font-size:clamp(18px,2.6vw,24px);font-weight:700}
+.callrhyme{color:var(--imp);font-weight:700;font-size:clamp(16px,2.2vw,22px);margin-top:4px}
+.recent{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.recent span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);font-weight:800;color:var(--mute)}
+.hzboard{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.hzboard span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--bg2);color:var(--dim);font-weight:700;font-size:clamp(11px,1.6vw,17px)}
+.hzboard span.on{background:#ffd166;color:#2b1700}
+.hzboard span.last{background:var(--mafia);color:#fff;box-shadow:0 0 0 3px #fff4}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+.prow span{color:var(--mute);text-align:right}
+.prow.won{background:#3ddc8418}.prow.won span{color:var(--good);font-weight:700}
+.feed div{padding:4px 0;font-weight:600}.feed .ok{color:var(--good)}.feed .bad{color:var(--bad)}
+.ticket{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;background:#f6efe0;padding:6px;border-radius:14px;border:3px solid #ff9f1c}
+.tc{aspect-ratio:1/1.05;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;color:#2a2436;font-weight:800;font-size:clamp(14px,4.2vw,24px);padding:0;border:0;box-shadow:none}
+.tc.blank{background:#ead9b8}
+.tc.mk,.tc.hit{background:#ff4d6d;color:#fff;text-decoration:line-through;text-decoration-thickness:2px}
+.grid>.card{margin-top:0}
+.pticket .tc{font-size:16px}
+.hzboard{max-width:820px;margin:0 auto}
+.printgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.pticket{break-inside:avoid}.pname{font-weight:800;margin-bottom:6px}
+@media print{body{background:#fff!important;color:#000}.noprint,.toast{display:none!important}#app{padding:0}.ticket{border-color:#000}.pname{color:#000}}
+/* antakshari & quiz */
+.akletter{font-size:clamp(90px,20vw,170px);font-weight:800;line-height:1;color:var(--imp);text-shadow:0 10px 40px #ffb84d55}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;width:min(720px,100%)}
+.letters button{padding:14px 0;font-size:20px}
+.emojiq{font-size:clamp(56px,13vw,120px);line-height:1.15;letter-spacing:.06em;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -229,26 +278,40 @@ function view(html, acts, hooks) {
   cleanup.forEach(f => { try { f(); } catch {} }); cleanup = [];
   actions = acts || {};
   if (typeof net !== 'undefined') net.hooks = hooks || {};
-  const head = html.slice(0, 160);
+  screenTag = null;
+  const head = html.slice(0, 160).replace(/\d+/g, '#');
   const y = window.scrollY;
   app.innerHTML = html;
   window.scrollTo(0, head === lastHead ? y : 0);
   lastHead = head;
 }
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || screenTag !== 'housie' || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName || '')) return;
+  e.preventDefault(); actions.next?.();
+});
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
   if (b.dataset.a === 'mycard') return showMyCard();
+  if (b.dataset.a === 'mute') return toggleMute();
+  if (b.dataset.a === 'fs') { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.())?.catch?.(() => {}); return; }
   const f = actions[b.dataset.a];
   if (f) f(b.dataset.v, b, e);
 });
-function toast(msg) {
+let toastT;
+function toast(msg, ms = 2200) {
+  document.querySelector('.toast')?.remove(); clearTimeout(toastT);
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+  document.body.appendChild(t); toastT = setTimeout(() => t.remove(), ms);
 }
+// sound on/off (remembered); applies to beeps and Housie's voice
+let muted = store.get('muted', false);
+function toggleMute() { muted = !muted; store.set('muted', muted); if (muted) try { speechSynthesis.cancel(); } catch {} document.querySelectorAll('[data-a=mute]').forEach(b => b.textContent = muted ? '🔇' : '🔊'); toast(muted ? 'Sound off' : 'Sound on'); }
+const muteBtn = () => `<button class="btn-icon" data-a="mute" title="Sound on/off" aria-label="Sound on/off">${muted ? '🔇' : '🔊'}</button>`;
+let screenTag = null;
 function topBar(title, sub, backAct = 'home', right = '') {
   return `<div class="top"><button class="btn-icon" data-a="${backAct}" aria-label="Back">←</button>
-    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${hostCard ? '<button class="btn-sm btn-me" data-a="mycard">🤫 My card</button>' : ''}${live() ? `<span class="roompill" title="Room code — join from a phone">${netDot()} 📱 ${net.room}</span>` : ''}${right}</div>`;
+    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${hostCard ? '<button class="btn-sm btn-me" data-a="mycard">🤫 My card</button>' : ''}${live() ? `<span class="roompill" title="Room code — join from a phone">${netDot()} 📱 ${net.room}</span>` : ''}${right}${muteBtn()}</div>`;
 }
 function stepper(name, desc, val, act, min, max) {
   return `<div class="stepper"><div><div class="nm">${name}</div>${desc ? `<div class="ds">${desc}</div>` : ''}</div>
@@ -263,6 +326,7 @@ let inGame = false;
 // sounds
 let actx;
 function beep(freq = 880, dur = .15, type = 'sine', vol = .25) {
+  if (muted) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
@@ -303,13 +367,14 @@ function shareActs(url) {
   };
 }
 
-function drawQR(url) {
+function drawQR(url, tries = 0) {
   setTimeout(() => {
     const el = document.getElementById('qr');
     if (!el) return;
-    if (window.QRCode) { try { el.innerHTML = ''; new QRCode(el, { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.L }); return; } catch {} }
+    if (window.QRCode) { try { el.innerHTML = ''; new QRCode(el, { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.L }); el.parentElement.style.display = ''; return; } catch {} }
+    if (tries < 25) return drawQR(url, tries + 1);
     el.parentElement.style.display = 'none';
-  }, 30);
+  }, tries ? 200 : 30);
 }
 
 /* ============ live room: phones join through a free public MQTT relay ============ */
@@ -565,7 +630,7 @@ function phoneRender(force) {
   clearInterval(ph.tick);
   const v = (m && m.view) || { v: 'wait', em: '⏳', msg: m ? undefined : 'Joining… make sure the big screen has the room open.' };
   const acts = {
-    rename() { if (ph.mine?.card) return; me.name = ''; saveMe(); phoneJoinScreen(); },
+    rename() { if (ph.mine?.card || (ph.mine?.view && !['wait', 'info'].includes(ph.mine.view.v))) return; me.name = ''; saveMe(); phoneJoinScreen(); },
     card() { ph.cardShown = !ph.cardShown; phoneRender(true); }
   };
   let body = '';
@@ -586,6 +651,7 @@ function phoneRender(force) {
       const words = Array.from({ length: v.n }, (_, i) => $('#fw' + i).value.trim()).filter(Boolean);
       if (words.length < v.n) return toast(`Please fill in all ${v.n}`);
       ph.sent = true; pubAct({ a: 'words', words }); $('[data-a=sw]').disabled = true; $('[data-a=sw]').textContent = 'Sending…';
+      setTimeout(() => { const b = $('[data-a=sw]'); if (b && ph.sent) { ph.sent = false; b.disabled = false; b.textContent = '🐟 Drop in the bowl (try again)'; } }, 8000);
     } });
   } else if (v.v === 'giver') {
     if (!v.started) {
@@ -600,7 +666,39 @@ function phoneRender(force) {
         <div class="reveal-wrap" style="min-height:46vh"><div class="timer" id="ptm">${Math.max(0, Math.ceil((end - Date.now()) / 1000))}</div>
         ${v.paper ? '<p style="font-size:20px">Pull slips from the bowl!</p>' : `<div class="word" style="font-size:clamp(34px,11vw,64px)">${esc(v.word)}</div><p class="small">🐟 ${v.bowl} more in the bowl</p>`}</div>
         <div class="row center">${v.paper ? '' : '<button class="btn-lg" data-a="sk" style="flex:1">⏭ Skip</button>'}<button class="btn-g btn-lg" data-a="gt" style="flex:2">✅ Got it!</button></div>`;
-      R({ gt(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'got', w: v.word }); }, sk(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'skip', w: v.word }); } });
+      const unstick = b => setTimeout(() => { if (b.isConnected && ph.sent) { ph.sent = false; b.disabled = false; } }, 4000);
+      R({ gt(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'got', w: v.word }); unstick(b); }, sk(_, b) { if (ph.sent) return; ph.sent = true; b.disabled = true; pubAct({ a: 'skip', w: v.word }); unstick(b); } });
+      ph.tick = setInterval(() => { const el = $('#ptm'); if (!el) return clearInterval(ph.tick); const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = s; el.classList.toggle('low', s <= 10); }, 250);
+    }
+  } else if (v.v === 'ticket') {
+    if (ph.hzGid !== v.gid) { ph.hzGid = v.gid; ph.marks = new Set(store.get('hm_' + v.gid, [])); }
+    const called = new Set(v.called), auto = store.get('hzAuto', true);
+    const marks = auto ? new Set(v.t.filter(n => n && called.has(n))) : ph.marks;
+    if (v.toast && v.toast.t !== ph.hzToast) { ph.hzToast = v.toast.t; setTimeout(() => toast(v.toast.txt, 4000), 50); }
+    body = `<div class="card center"><div class="ball small ${v.last ? 'pop' : ''}">${v.last || '–'}</div><div class="calltxt">${v.last ? esc(hzSay(v.last)) : 'Waiting for the first number…'}</div>
+        ${v.call ? `<div class="callrhyme">“${esc(v.call)}”</div>` : ''}<div class="small" style="margin-top:6px">${v.called.length} of 90 called</div></div>
+      ${hzTicketHTML(v.t, new Set(), { marks, tap: !auto })}
+      <label class="row small" style="margin:12px 2px;gap:8px;cursor:pointer"><input type="checkbox" id="hzauto" ${auto ? 'checked' : ''} style="width:22px;height:22px"> Auto-mark called numbers${auto ? '' : ' (off: tap numbers yourself)'}</label>
+      ${v.over ? '<div class="banner" style="background:#ffd16622;color:#ffd166">🏁 Game over!</div>' : ''}
+      <div class="stack">${v.prizes.map(p => p.won.length ? `<div class="prow won"><b>${p.n}</b><span>🎉 ${p.won.map(esc).join(' & ')}</span></div>` : `<button class="btn-p" data-a="cz" data-v="${p.k}">🙋 Claim ${p.n}</button>`).join('')}</div>`;
+    R({
+      mk(n) { n = +n; if (!called.has(n)) return toast(`${n} hasn't been called yet!`); ph.marks.has(n) ? ph.marks.delete(n) : ph.marks.add(n); store.set('hm_' + v.gid, [...ph.marks]); phoneRender(true); },
+      cz(k, b) { const p = v.prizes.find(x => x.k === k); if (!confirm(`Claim ${p ? p.n : 'this prize'}? A wrong claim is a Bogey!`)) return; pubAct({ a: 'claim', k }); b.disabled = true; b.textContent = 'Checking…'; setTimeout(() => { if (b.isConnected) { b.disabled = false; b.textContent = `🙋 Claim ${p ? p.n : ''}`; } }, 6000); }
+    });
+  } else if (v.v === 'charade') {
+    if (!v.started) {
+      body = `<div class="reveal-wrap" style="min-height:50vh"><div class="tag" style="background:${v.c};color:#fff">${esc(v.team)} team</div><h2>🎭 You're acting!</h2>
+        <div class="secret" style="--c:${v.c}"><div class="tag">${esc(v.kind)} · ${v.words} word${v.words > 1 ? 's' : ''}</div><div class="big">${esc(v.title)}</div><div class="desc">No talking, no lip-syncing!</div></div>
+        <button class="btn-g btn-lg" data-a="st">▶ Start ${v.secs}s</button>${v.swaps ? '<button class="btn-ghost" data-a="swp">🔄 Swap title (1 left)</button>' : ''}</div>`;
+      R({ st(_, b) { b.disabled = true; pubAct({ a: 'start' }); }, swp(_, b) { b.disabled = true; pubAct({ a: 'swap' }); } });
+    } else {
+      const end = ph.recv + v.left;
+      body = `<div class="reveal-wrap" style="min-height:46vh"><div class="tag" style="background:${v.c};color:#fff">${esc(v.team)} team</div>
+        <div class="timer" id="ptm">${Math.max(0, Math.ceil((end - Date.now()) / 1000))}</div>
+        <div class="tag">${esc(v.kind)} · ${v.words} word${v.words > 1 ? 's' : ''}</div><div class="word" style="font-size:clamp(30px,9vw,56px)">${esc(v.title)}</div></div>
+        <div class="row center"><button class="btn-lg" data-a="gu" style="flex:1">🏳️ Give up</button><button class="btn-g btn-lg" data-a="gt" style="flex:2">✅ Guessed!</button></div>`;
+      const un = b => setTimeout(() => { if (b.isConnected) b.disabled = false; }, 4000);
+      R({ gt(_, b) { b.disabled = true; pubAct({ a: 'got' }); un(b); }, gu(_, b) { b.disabled = true; pubAct({ a: 'giveup' }); un(b); } });
       ph.tick = setInterval(() => { const el = $('#ptm'); if (!el) return clearInterval(ph.tick); const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = s; el.classList.toggle('low', s <= 10); }, 250);
     }
   } else if (v.v === 'key' || v.v === 'board') {
@@ -623,21 +721,23 @@ function phoneRender(force) {
       cl() { const word = $('#clue').value.trim(); if (!word || /\s/.test(word)) return toast('One word only!'); ph.draft.cn = $('#cn').value; pubAct({ a: 'clue', word, n: +$('#cn').value }); ph.draft.clue = ''; toast('Clue sent'); }
     });
   }
-  view(`<div class="phone"><div class="phead">${netDot()}<div class="who"><span class="small">Room ${esc(net.room)}</span><b>${esc(me.name)}</b></div>${m?.card ? '<span class="tag">🔒</span>' : '<button class="btn-sm btn-ghost" data-a="rename">Change name</button>'}</div>
+  view(`<div class="phone"><div class="phead">${netDot()}<div class="who"><span class="small">Room ${esc(net.room)}</span><b>${esc(me.name)}</b></div>${m?.card || (m?.view && !['wait', 'info'].includes(m.view.v)) ? '<span class="tag">🔒</span>' : '<button class="btn-sm btn-ghost" data-a="rename">Change name</button>'}</div>
     ${m?.card ? `<div class="cardbox">${ph.cardShown ? `<div class="center">${secretCard(m.card, me.name)}</div><button style="width:100%;margin-top:10px" data-a="card">🙈 Hide my card</button>`
       : `<button class="btn-lg" style="width:100%;background:var(--card2);border:2px dashed var(--play)" data-a="card">🤫 Tap to see your secret card</button>`}</div>` : ''}
     ${body}</div>`, acts);
+  const ha = $('#hzauto'); if (ha) ha.onchange = e => { store.set('hzAuto', e.target.checked); phoneRender(true); };
 }
 
 /* ============ word banks ============ */
 const SPY_WORDS = `ACE AFRICA AGENT AIR ALIEN ALPS AMAZON AMBULANCE ANGEL ANT APPLE ARM ATLANTIS AZTEC BACK BALL BAND BANK BAR BARK BAT BATTERY BEACH BEAR BEAT BED BELL BELT BERRY BILL BLOCK BOARD BOLT BOMB BOND BOOM BOOT BOTTLE BOW BOX BRIDGE BRUSH BUCK BUFFALO BUG BUTTON CAMEL CANADA CAPITAL CAR CARD CARROT CASINO CAST CAT CELL CENTAUR CHAIR CHANGE CHARGE CHECK CHEST CHICK CHINA CHOCOLATE CHURCH CIRCLE CLIFF CLOAK CLUB CODE COLD COMIC COMPOUND CONCERT CONDUCTOR CONTRACT COOK COPPER COTTON COURT COVER CRANE CRASH CRICKET CROSS CROWN CYCLE DANCE DATE DAY DEATH DECK DEGREE DIAMOND DICE DINOSAUR DISEASE DOCTOR DOG DRAFT DRAGON DRESS DRILL DROP DUCK DWARF EAGLE EGYPT EMBASSY ENGINE ENGLAND EUROPE EYE FACE FAIR FALL FAN FENCE FIELD FIGHTER FIGURE FILE FILM FIRE FISH FLUTE FLY FOOT FORCE FOREST FORK FRANCE GAME GAS GENIUS GERMANY GHOST GIANT GLASS GLOVE GOLD GRACE GRASS GREECE GREEN GROUND HAM HAND HAWK HEAD HEART HELICOPTER HIMALAYAS HOLE HOLLYWOOD HONEY HOOD HOOK HORN HORSE HOSPITAL HOTEL ICE INDIA IRON IVORY JACK JAM JET JUPITER KANGAROO KETCHUP KEY KID KING KIWI KNIFE KNIGHT LAB LAP LASER LAWYER LEAD LEMON LEPRECHAUN LIFE LIGHT LIMOUSINE LINE LINK LION LITTER LOCH LOCK LOG LONDON LUCK MAIL MAMMOTH MAPLE MARBLE MARCH MASS MATCH MERCURY MEXICO MICROSCOPE MILLIONAIRE MINE MINT MISSILE MODEL MOLE MOON MOSCOW MOUNT MOUSE MOUTH MUG NAIL NEEDLE NET NIGHT NINJA NOTE NOVEL NURSE NUT OCTOPUS OIL OLIVE OLYMPUS OPERA ORANGE ORGAN PALM PAN PANTS PAPER PARACHUTE PARK PART PASS PASTE PENGUIN PHOENIX PIANO PIE PILOT PIN PIPE PIRATE PISTOL PIT PITCH PLANE PLASTIC PLATE PLATYPUS PLOT POINT POISON POLE POLICE POOL PORT POST POUND PRESS PRINCESS PUMPKIN PUPIL PYRAMID QUEEN RABBIT RACKET RAY REVOLUTION RING ROBIN ROBOT ROCK ROME ROOT ROSE ROULETTE ROUND ROW RULER SATELLITE SATURN SCALE SCHOOL SCIENTIST SCORPION SCREEN SCUBA SEAL SERVER SHADOW SHAKESPEARE SHARK SHIP SHOE SHOP SHOT SINK SKYSCRAPER SLIP SLUG SMUGGLER SNOW SNOWMAN SOCK SOLDIER SOUL SOUND SPACE SPELL SPIDER SPIKE SPINE SPOT SPRING SPY SQUARE STADIUM STAFF STAR STATE STICK STOCK STRAW STREAM STRIKE STRING SUB SUIT SUPERHERO SWING SWITCH TABLE TABLET TAG TAIL TAP TEACHER TELESCOPE TEMPLE THIEF THUMB TICK TIE TIME TOKYO TOOTH TORCH TOWER TRACK TRAIN TRIANGLE TRIP TRUNK TUBE TURKEY UNDERTAKER UNICORN VACUUM VAN VET WAKE WALL WAR WASHER WATCH WATER WAVE WEB WELL WHALE WHIP WIND WITCH WORM YARD`.split(/\s+/);
 
 const SPY_DESI = `CHAI SAMOSA BIRYANI DOSA IDLI JALEBI LADDOO BARFI KULFI LASSI PANEER DAL ROTI NAAN PARATHA PAKORA MOMOS MAGGI MANGO PICKLE MASALA GHEE TIFFIN TANDOOR THALI PAPAD CHUTNEY RAITA KHICHDI DHOKLA VADA PAV GOLGAPPA RASGULLA HALWA DIWALI HOLI EID LOHRI PONGAL ONAM GARBA DANDIYA RAKHI RANGOLI DIYA PATAKA KITE MEHENDI SANGEET HALDI BARAAT MANDAP SHAADI DULHAN DOLI DHOL SHEHNAI PHERA SINDOOR BINDI SARI LEHENGA SHERWANI KURTA DUPATTA BANGLES JHUMKA PAGDI CHAPPAL JUTTI BOLLYWOOD SHOLAY DON DEVDAS LAGAAN DANGAL QUEEN PK BAAHUBALI RRR PATHAAN JAWAN KRRISH DHOOM GOLMAAL DDLJ ZINDAGI GADAR TIGER SINGHAM HERO VILLAIN ITEM SONG DIALOGUE HEROINE FILMFARE INTERVAL REMAKE SRK SALMAN AAMIR AMITABH REKHA MADHURI KAJOL DEEPIKA ALIA RANVEER HRITHIK AKSHAY KAREENA RAJINIKANTH PRIYANKA KATRINA GOVINDA ARIJIT LATA KISHORE RAHMAN CRICKET IPL KOHLI DHONI SACHIN WICKET SIXER UMPIRE KABADDI CARROM LUDO GILLI ANTAKSHARI TAJ GOA MUMBAI DELHI KASHMIR KERALA LADAKH JAIPUR VARANASI GANGA HIMALAYA AGRA RISHIKESH SHIMLA MANALI KUTCH SOMNATH DWARKA AHMEDABAD KOLKATA CHENNAI BANGALORE HYDERABAD PUNE OOTY RICKSHAW AUTO TONGA LOCAL TRAIN DABBA DHABA MELA BAZAAR MANDIR GURUDWARA ASHRAM PALACE FORT GHAT TEMPLE STATION PLATFORM TOLL CHAWL HAVELI BALCONY TERRACE CHARPAI PRESSURE COOKER BUCKET TULSI NEEM PEACOCK ELEPHANT COBRA COW MONKEY PARROT CAMEL LOTUS MARIGOLD JUGAAD JHAKAAS BINDAAS NAUTANKI DRAMA GOSSIP AUNTY UNCLE DADI NANI BHAIYA DIDI BHABHI SAAS BAHU RISHTA ZAMINDAR MUNSHI PANDIT SADHU YOGA GURU KARMA DHARMA MANTRA RUPEE PAISA LAKH CRORE DIWAN RAJA RANI NAWAB MAHARAJA SULTAN BEGUM`.split(' ');
-const SPY_SETS = { desi: () => SPY_DESI, classic: () => SPY_WORDS, mix: () => [...SPY_DESI, ...SPY_WORDS] };
+const SPY_SETS = { desi: () => [...new Set(SPY_DESI)], classic: () => [...new Set(SPY_WORDS)], mix: () => [...new Set([...SPY_DESI, ...SPY_WORDS])] };
 let spyWords = store.get('spyWords', 'desi');
 
 const FISH_DESI = ["Shah Rukh Khan", "Amitabh Bachchan", "Salman Khan", "Aamir Khan", "Deepika Padukone", "Priyanka Chopra", "Alia Bhatt", "Ranveer Singh", "Katrina Kaif", "Hrithik Roshan", "Rajinikanth", "Akshay Kumar", "Kareena Kapoor", "Madhuri Dixit", "Rekha", "Kajol", "Govinda", "Anil Kapoor", "Sunny Deol", "Dharmendra", "Nana Patekar", "Paresh Rawal", "Johnny Lever", "Kapil Sharma", "Gabbar Singh", "Mogambo", "Munna Bhai", "Circuit", "Babu Bhaiya", "Raju Rastogi", "Chatur", "Geet from Jab We Met", "Poo from K3G", "Rancho", "Bahubali", "Kattappa", "Pushpa", "Chulbul Pandey", "Singham", "Lata Mangeshkar", "Kishore Kumar", "Arijit Singh", "AR Rahman", "Diljit Dosanjh", "Badshah", "Honey Singh", "Sonu Nigam", "Asha Bhosle", "Virat Kohli", "Sachin Tendulkar", "MS Dhoni", "Rohit Sharma", "Kapil Dev", "Sourav Ganguly", "Neeraj Chopra", "PV Sindhu", "Mary Kom", "Milkha Singh", "Mahatma Gandhi", "Jawaharlal Nehru", "Sardar Patel", "APJ Abdul Kalam", "Indira Gandhi", "Narendra Modi", "Ratan Tata", "Mukesh Ambani", "Sundar Pichai", "Shakuntala Devi", "Chhota Bheem", "Motu Patlu", "Shaktimaan", "Mowgli", "Hanuman", "Lord Krishna", "Ravan", "Akbar and Birbal", "Tenali Raman", "Sholay", "Dilwale Dulhania Le Jayenge", "3 Idiots", "Lagaan", "Kabhi Khushi Kabhie Gham", "Kuch Kuch Hota Hai", "Dangal", "Hera Pheri", "Andaz Apna Apna", "Zindagi Na Milegi Dobara", "Om Shanti Om", "Kal Ho Naa Ho", "Taare Zameen Par", "Gully Boy", "Chak De India", "Mughal-e-Azam", "RRR", "KBC", "Bigg Boss", "Taarak Mehta", "Indian Idol", "Mahabharat", "Ramayan", "CID", "Doordarshan", "Nirma girl", "Amul girl", "Pani puri", "Vada pav", "Pav bhaji", "Chole bhature", "Butter chicken", "Biryani", "Dosa", "Dhokla", "Jalebi", "Gulab jamun", "Rasgulla", "Maggi", "Masala chai", "Cutting chai", "Lassi", "Kulfi", "Momos", "Samosa", "Paan", "Thali", "Undhiyu", "Khandvi", "Thepla", "Garba", "Dandiya", "Diwali crackers", "Holi colours", "Rangoli", "Kite flying", "Raksha Bandhan", "Karva Chauth", "Ganesh visarjan", "Durga Puja", "Bhangra", "Naagin dance", "Sangeet night", "Mehendi ceremony", "Baraat", "Ghodi", "Pheras", "Vidaai", "Shaadi buffet", "Rishta aunty", "Arranged marriage", "Joint family", "Sasural", "Saas-bahu serial", "Kitchen politics", "Auto rickshaw", "Mumbai local train", "Dabbawala", "Chai tapri", "Traffic signal begging", "Honking", "Pressure cooker whistle", "Steel tiffin", "Chappal throw", "Mummy's slipper", "Dadi's nuskha", "Haldi doodh", "Nimbu mirchi", "Nazar", "Evil eye", "Kundli", "Mehendi on hands", "Bindi", "Mangalsutra", "Saree draping", "Turban tying", "Taj Mahal", "Gateway of India", "India Gate", "Qutub Minar", "Golden Temple", "Marine Drive", "Goa beach", "Kashmir", "Ladakh bike trip", "Kerala houseboat", "Varanasi ghats", "Rann of Kutch", "Statue of Unity", "Ganga aarti", "Kumbh Mela", "IPL auction", "Cricket in the gully", "Antakshari", "Carrom", "Ludo", "Kabaddi", "Yoga", "Bollywood dance", "Jugaad", "Desi parents", "Log kya kahenge", "Sharma ji ka beta", "Engineering or doctor", "Board exams", "Tuition classes", "NRI cousin", "Monsoon", "Power cut", "Inverter", "Cooler", "Mosquito coil", "Bargaining", "Sale at Sarojini", "Wedding photographer", "Uncle dancing", "Aunty gossip", "WhatsApp good morning"];
-const FISH_SETS = { desi: () => FISH_DESI, classic: () => FISH_DECK, mix: () => [...FISH_DESI, ...FISH_DECK] };
+const uniqCI = a => { const seen = new Set(); return a.filter(w => { const k = w.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
+const FISH_SETS = { desi: () => uniqCI(FISH_DESI), classic: () => uniqCI(FISH_DECK), mix: () => uniqCI([...FISH_DESI, ...FISH_DECK]) };
 const fishDeck = () => (FISH_SETS[fishCfg.deck] || FISH_SETS.desi)();
 
 const FISH_DECK = `Taylor Swift|Shah Rukh Khan|Albert Einstein|Spider-Man|Harry Potter|Mickey Mouse|Cristiano Ronaldo|Lionel Messi|Beyoncé|Oprah Winfrey|Barack Obama|Queen Elizabeth|Elon Musk|Mona Lisa|Batman|Darth Vader|Shrek|Pikachu|Sherlock Holmes|Cleopatra|Napoleon|Mahatma Gandhi|Michael Jackson|Elvis Presley|Usain Bolt|Serena Williams|Virat Kohli|Sachin Tendulkar|Priyanka Chopra|Amitabh Bachchan|Steve Jobs|Bill Gates|Santa Claus|Tooth Fairy|Easter Bunny|Frankenstein|Dracula|Cinderella|Simba|Elsa|Mr. Bean|Charlie Chaplin|Gordon Ramsay|Dwayne Johnson|Tom Cruise|Leonardo DiCaprio|James Bond|Indiana Jones|Wonder Woman|Hulk|Yoda|Gollum|Titanic|Eiffel Tower|Taj Mahal|Statue of Liberty|Great Wall of China|Mount Everest|Disneyland|Las Vegas|The Moon|Bermuda Triangle|Jurassic Park|The Lion King|Game of Thrones|Friends|The Office|Instagram|Netflix|WhatsApp|Google|Wi-Fi|Selfie|Karaoke|Bungee jumping|Skydiving|Yoga|Sumo wrestling|Ballet|Moonwalk|Hula hoop|Brushing teeth|Parallel parking|Changing a diaper|Assembling IKEA furniture|Walking a dog|Blowing bubbles|Doing taxes|Wedding proposal|First date|Job interview|Speed bump|Traffic jam|Airport security|Roller coaster|Haunted house|Birthday cake|Pizza|Sushi|Biryani|Samosa|Chai|Popcorn|Hot dog|Chocolate fountain|Ice cream truck|Vending machine|Lawn mower|Microwave|Toaster|Umbrella|Sunglasses|Flip-flops|Tuxedo|High heels|Backpack|Passport|Alarm clock|Remote control|Rubik's cube|Lego|Monopoly|Chess|Fireworks|Rainbow|Tornado|Volcano|Snowball fight|Sandcastle|Campfire|Penguin|Giraffe|Kangaroo|Octopus|Sloth|Peacock|Mosquito|Unicorn|Dragon|Mermaid|Zombie|Vampire|Ninja|Pirate|Astronaut|Firefighter|Magician|Lifeguard|DJ|Mime|Referee|Dentist|Waiter|Plumber|Influencer|Grandma|Teenager|Cat video|Dad joke|Group photo|Spa day|Road trip|Black Friday|New Year's Eve|Diwali|Halloween|Valentine's Day|Olympics|World Cup|Oscars|Gym selfie|Hiccups|Sneezing|Sleepwalking|Snoring|Tightrope walker|Hide and seek|Musical chairs|Limbo|Tug of war`.split('|');
@@ -659,28 +759,39 @@ const IMP_CATS = {
 
 /* ============ home ============ */
 const GAMES = [
-  { id: 'mafia', name: 'Mafia', em: '🕵️', c: 'var(--mafia)', d: 'Secret roles, night kills and day votes. The app guides the narrator step-by-step.', meta: '6–30 players · 30–60 min' },
-  { id: 'spies', name: 'Word Spies', em: '🗝️', c: 'var(--spies)', d: 'Two teams, 25 words. Spymasters give one-word clues to find their agents — avoid the assassin!', meta: '4–30 players · 15 min/round' },
-  { id: 'fish', name: 'Fishbowl', em: '🐟', c: 'var(--fish)', d: 'Same words, three rounds: describe it, one word, then act it out. Big laughs guaranteed.', meta: '4–30 players · 45 min' },
-  { id: 'imp', name: 'Imposter', em: '🎭', c: 'var(--imp)', d: 'Everyone gets the secret word — except the imposter. Talk, bluff, vote.', meta: '4–30 players · 5 min/round' },
+  { id: 'housie', name: 'Housie (Tambola)', em: '🎟️', c: '#ffb84d', d: 'Tickets on everyone’s phone, numbers called out loud, claims checked automatically. Bogey!', meta: '2–100 players · 20–40 min', min: 2, desi: true, isNew: true },
+  { id: 'dc', name: 'Dumb Charades', em: '🎬', c: '#ff7a59', d: 'Act out Bollywood movies and songs — no talking! The actor’s title appears on their phone.', meta: '4–30 players · 30 min', min: 2, desi: true, isNew: true },
+  { id: 'ak', name: 'Antakshari', em: '🎤', c: '#e86bff', d: 'Teams sing songs starting with the last letter of the previous one. Challenge rounds included.', meta: '4–30 players · 30 min', min: 2, desi: true, isNew: true },
+  { id: 'eq', name: 'Bollywood Emoji Quiz', em: '🍿', c: '#2ee6b8', d: '❤️🏃‍♂️👰🚂 = ? Guess the movie from emojis. First team to shout it wins.', meta: '4–30 players · 15 min', min: 2, desi: true, isNew: true },
+  { id: 'mafia', name: 'Mafia', em: '🕵️', c: 'var(--mafia)', d: 'Secret roles, night kills and day votes. The app guides the narrator step-by-step.', meta: '6–30 players · 30–60 min', min: 4 },
+  { id: 'spies', name: 'Word Spies', em: '🗝️', c: 'var(--spies)', d: 'Two teams, 25 words (desi or classic). Spymasters give one-word clues — avoid the assassin!', meta: '4–30 players · 15 min/round', min: 4 },
+  { id: 'fish', name: 'Fishbowl', em: '🐟', c: 'var(--fish)', d: 'Same words, three rounds: describe it, one word, then act it out. Desi deck included.', meta: '4–30 players · 45 min', min: 4 },
+  { id: 'imp', name: 'Imposter', em: '🎭', c: 'var(--imp)', d: 'Everyone gets the secret word — except the imposter. Desi food, Bollywood & more.', meta: '4–30 players · 5 min/round', min: 4 },
 ];
+const SETUPS = { mafia: () => mafiaSetup(), spies: () => spiesSetup(), fish: () => fishSetup(), imp: () => impSetup(), housie: () => hzSetup(), dc: () => dcSetup(), ak: () => akSetup(), eq: () => eqSetup(), home: () => home() };
+const gameCard = g => `<button class="game" style="--c:${g.c}" data-a="go" data-v="${g.id}">${g.isNew ? '<span class="new">NEW</span>' : ''}<div class="emoji">${g.em}</div><h3>${g.name}</h3><p>${g.d}</p><div class="meta">${g.meta}</div></button>`;
 function home() {
-  setHostCard(null);
+  setHostCard(null); hzStop();
   inGame = false;
-  view(`<div class="hero"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">Game night for the whole crew</h1>
-    <p>Put this on a laptop or TV so everyone can see it. Players can join from their own phones to get secret roles, words and buttons — or just pass one device around.</p></div>
+  view(`<div class="toran"></div><div class="row" style="justify-content:flex-end"><div class="iconbtns">${document.documentElement.requestFullscreen ? '<button class="btn-icon" data-a="fs" title="Full screen" aria-label="Full screen">⛶</button>' : ''}${muteBtn()}</div></div>
+    <div class="hero" style="padding-top:0"><div class="row" style="gap:12px"><div class="brand">Party Night</div><span style="font-size:clamp(34px,7vw,58px)">🪔</span></div>
+    <p style="margin-top:10px">Desi game night for the whole crew. Run it on a TV, laptop or one phone — everyone else can join from their own phone for secret roles, tickets, words and buttons.</p></div>
     <div class="card roster-bar"><div class="grow"><h3>👥 ${players.length} player${players.length === 1 ? '' : 's'}${live() ? ` <span class="roompill" style="margin-left:6px">${netDot()} Room ${net.room} · 📱 ${phoneCount()}</span>` : ''}</h3>
-    <p class="small" style="margin:4px 0 0">${players.length ? esc(players.slice(0, 8).join(', ')) + (players.length > 8 ? ` +${players.length - 8} more` : '') : 'Add names, or open a room so people can add themselves from their phones.'}</p></div>
+    <p class="small" style="margin:4px 0 0">${players.length ? esc(players.slice(0, 8).join(', ')) + (players.length > 8 ? ` +${players.length - 8} more` : '') + (hostName ? ` · 🙋 this device: ${esc(hostName)}` : '') : 'Add names, or open a room so people can add themselves from their phones.'}</p></div>
     <button class="${players.length ? '' : 'btn-p'}" data-a="roster">${players.length ? (live() ? 'Players & join code' : 'Players & phones') : '+ Add players'}</button></div>
-    <div class="games">${GAMES.map(g => `<button class="game" style="--c:${g.c}" data-a="go" data-v="${g.id}"><div class="emoji">${g.em}</div><h3>${g.name}</h3><p>${g.d}</p><div class="meta">${g.meta}</div></button>`).join('')}</div>
-    <div class="card" style="margin-top:18px"><div class="row"><div class="grow" style="min-width:200px"><h3>🙋 Joining someone else's game?</h3><p class="small" style="margin:4px 0 0">Type the room code shown on the big screen.</p></div>
+    <div class="sect"><h2>🪔 Desi specials</h2></div>
+    <div class="games">${GAMES.filter(g => g.desi).map(gameCard).join('')}</div>
+    <div class="sect"><h2>🎲 Party classics</h2><span class="tag">with desi word packs</span></div>
+    <div class="games">${GAMES.filter(g => !g.desi).map(gameCard).join('')}</div>
+    <div class="card" style="margin-top:18px"><div class="row"><div class="grow" style="min-width:200px"><h3>🙋 Joining someone else's game?</h3><p class="small" style="margin:4px 0 0">Type the room code shown on their screen.</p></div>
     <input id="jcode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="width:130px;text-transform:uppercase;letter-spacing:.15em;font-weight:800;text-align:center">
     <button class="btn-p" data-a="joincode">Join</button></div></div>
-    <div class="foot">Names & games stay on this device · Phone rooms use a free public relay</div>`, {
+    <div class="foot">Names & games stay on this device · Phone rooms use free public relays</div>`, {
     roster: () => roster('home'),
     go: id => {
-      if (players.length < 4) { toast('Add at least 4 players first'); return roster(id); }
-      ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup })[id]();
+      const g = GAMES.find(x => x.id === id);
+      if (players.length < g.min) { toast(`Add at least ${g.min} players first`); return roster(id); }
+      SETUPS[id]();
     },
     joincode() {
       const c = $('#jcode').value.trim().toUpperCase();
@@ -707,7 +818,7 @@ function roster(next = 'home') {
       <div class="card"><div class="row" style="margin-bottom:12px"><h3 class="grow">${players.length} player${players.length === 1 ? '' : 's'}${live() ? ` · 📱 ${phoneCount()} on phones` : ''}</h3>
       ${players.length > 1 ? '<button class="btn-sm" data-a="sort">A→Z</button>' : ''}</div>
       ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${isOn(p) ? '<span class="ph">📱</span>' : ''}${isMe(p) ? '<span class="ph">🙋</span>' : ''}${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
-      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done" ${players.length < 4 ? 'disabled' : ''}>${next === 'home' ? 'Done' : 'Continue →'}</button></div>`, {
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done" ${players.length < (GAMES.find(g => g.id === next)?.min || 1) ? 'disabled' : ''}>${next === 'home' ? 'Done' : 'Continue →'}</button></div>`, {
       home,
       ...roomActs(render),
       add() {
@@ -721,7 +832,7 @@ function roster(next = 'home') {
       del(i) { const [n] = players.splice(+i, 1); unlink(n); if (isMe(n)) setHostName(''); savePlayers(); pubRoster(); render(); },
       sort() { players.sort((a, b) => a.localeCompare(b)); savePlayers(); pubRoster(); render(); },
       clear() { if (confirm('Remove all players?')) { players.forEach(unlink); players = []; setHostName(''); savePlayers(); pubRoster(); render(); } },
-      done() { ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup, home })[next](); }
+      done() { SETUPS[next](); }
     }, { roster: render });
     $('#hostme').onchange = e => { setHostName(e.target.value); render(); };
     const ta = $('#names');
@@ -736,7 +847,7 @@ function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone h
   let mode = store.get('revealMode', 'pass');
   const seen = new Set();
   const onPhone = new Set();
-  const url = baseUrl().replace(/\?.*$/, '') + '#v=' + enc({ t: title, c: cards, a: assign });
+  const linkUrl = () => baseUrl().replace(/\?.*$/, '') + '#v=' + enc({ t: title, c: cards, a: assign.filter(([n], i) => !onPhone.has(i) && !isMe(n)) });
   const push = () => assign.forEach(([n, ci], i) => {
     if (!onPhone.has(i) && !seen.has(i) && send(n, { card: cards[ci], view: { v: 'wait', em: '☝️', msg: waitMsg || 'Your secret card is above — tap to peek, then keep it hidden!' } })) onPhone.add(i);
   });
@@ -751,6 +862,7 @@ function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone h
     const mi = mineIdx();
     const others = assign.length - onPhone.size - (mi >= 0 ? 1 : 0);
     const free = assign.filter(([n], i) => !onPhone.has(i) && !seen.has(i));
+    const url = linkUrl();
     view(`${topBar(title, sub, 'back')}
       ${mi >= 0 ? `<div class="card" style="border-color:var(--play)"><div class="row"><div class="grow"><h3>🤫 Your card, ${esc(hostName)}</h3><p class="small" style="margin:4px 0 0">Tap to peek — make sure nobody's looking. It stays under “🤫 My card” at the top during the game.</p></div><button class="btn-me" data-a="mycard">See my card</button></div></div>`
         : live() && free.length ? `<div class="card"><h3>🙋 Playing on this device too?</h3><p class="small">Tap your name so your card shows here privately:</p><div class="chips" style="margin-top:8px">${free.map(([n]) => `<button class="chip plain" data-a="iam" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : ''}
@@ -833,15 +945,19 @@ let mafia = store.get('mafiaCfg', { narrator: '', mafia: 0, doctor: 1, detective
 function mafiaSetup() {
   setHostCard(null);
   inGame = false;
-  const pool = players.filter(p => p !== mafia.narrator);
   if (mafia.narrator && !players.includes(mafia.narrator)) mafia.narrator = '';
-  const n = players.filter(p => p !== mafia.narrator).length;
+  let n = players.filter(p => p !== mafia.narrator).length;
+  if (!mafia.narrator && hostName && players.includes(hostName) && !mafia.narratorSet) mafia.narrator = hostName;
+  n = players.filter(p => p !== mafia.narrator).length;
   if (!mafia.mafia) mafia.mafia = Math.max(1, Math.round(n / 5));
+  mafia.mafia = Math.min(mafia.mafia, Math.max(1, Math.floor((n - 1) / 2)));
+  const pool = players.filter(p => p !== mafia.narrator);
   const special = mafia.mafia + mafia.doctor + mafia.detective + mafia.jester;
   const vill = n - special;
   view(`${topBar('Mafia', 'Setup')}
     <div class="grid g2"><div class="card"><h3>🎙️ Narrator</h3><p class="small">The narrator runs the game from this device and doesn't get a role.</p>
       <select id="narr"><option value="">Someone not in the player list</option>${players.map(p => `<option ${p === mafia.narrator ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      ${hostName && mafia.narrator !== hostName ? `<p class="small" style="color:var(--imp);margin-top:8px">⚠️ ${esc(hostName)} is holding this device but isn't the narrator — the narrator screen shows everyone's roles, so hand this device to the narrator once roles are dealt.</p>` : ''}
       <div class="hr"></div>
       <div class="stepper"><div><div class="nm">Reveal role when someone dies</div><div class="ds">Easier for new players</div></div><div class="seg"><button class="${mafia.reveal ? 'on' : ''}" data-a="rev" data-v="1">Yes</button><button class="${!mafia.reveal ? 'on' : ''}" data-a="rev" data-v="0">No</button></div></div>
       <div class="stepper"><div><div class="nm">Day discussion timer</div><div class="ds">${Math.floor(mafia.dayTime / 60)}:${String(mafia.dayTime % 60).padStart(2, '0')} minutes</div></div><div class="ctl"><button class="btn-icon" data-a="dt" data-v="-30" ${mafia.dayTime <= 30 ? 'disabled' : ''}>−</button><button class="btn-icon" data-a="dt" data-v="30">+</button></div></div>
@@ -882,7 +998,7 @@ function mafiaSetup() {
       revealFlow({ title: 'Mafia', sub: 'Deal secret roles', cards, assign, back: mafiaSetup, doneLabel: 'Start the game →', onDone: () => mafiaNight(game) });
     }
   });
-  $('#narr').onchange = e => { mafia.narrator = e.target.value; mafia.mafia = 0; mafiaSetup(); };
+  $('#narr').onchange = e => { mafia.narrator = e.target.value; mafia.narratorSet = true; mafia.mafia = 0; mafiaSetup(); };
   net.hooks = { roster: mafiaSetup };
   sendAll(() => ({ card: null, view: { v: 'wait', em: '🕵️', msg: 'Mafia is about to start — roles coming soon!' } }));
 }
@@ -1003,8 +1119,10 @@ function mafiaDay(game, news) {
   const draw = () => {
     clearInterval(tick);
     phones();
-    const tally = {}; Object.values(votes).forEach(t => tally[t] = (tally[t] || 0) + 1);
-    const nVotes = Object.keys(votes).length, nAlive = game.ps.filter(p => p.alive).length;
+    const aliveName = n => game.ps.some(p => p.alive && p.name === n);
+    const valid = Object.entries(votes).filter(([voter, t]) => aliveName(voter) && (t === '—' || aliveName(t)));
+    const tally = {}; valid.forEach(([, t]) => tally[t] = (tally[t] || 0) + 1);
+    const nVotes = valid.length, nAlive = game.ps.filter(p => p.alive).length;
     const left = timerEnd ? Math.max(0, Math.round((timerEnd - Date.now()) / 1000)) : mafia.dayTime;
     const vt = n => tally[n] ? `<span class="votes">${tally[n]} 🗳️</span>` : '';
     view(`${topBar('Day ' + game.night, 'Mafia · Narrator', 'quit')}
@@ -1022,8 +1140,9 @@ function mafiaDay(game, news) {
       quit() { if (confirm('Quit this game?')) mafiaSetup(); },
       timer() { timerEnd = timerEnd ? null : Date.now() + mafia.dayTime * 1000; draw(); },
       vote(i) { vote = +i; draw(); },
-      toggle(i) { game.ps[+i].alive = !game.ps[+i].alive; store.set('mafiaGame', game); const w = mafiaCheckWin(game); if (w) return mafiaEnd(game, w); draw(); },
+      toggle(i) { game.ps[+i].alive = !game.ps[+i].alive; if (vote === +i) vote = null; store.set('mafiaGame', game); const w = mafiaCheckWin(game); if (w) return mafiaEnd(game, w); draw(); },
       go() {
+        if (vote >= 0 && !game.ps[vote].alive) { vote = null; return draw(); }
         clearInterval(tick);
         if (vote >= 0) {
           const p = game.ps[vote]; p.alive = false;
@@ -1470,7 +1589,10 @@ function impSetup() {
 function impRound() {
   const cats = Object.keys(IMP_CATS);
   const cat = impCfg.cat === 'Random' ? cats[rand(cats.length)] : impCfg.cat;
-  const word = IMP_CATS[cat][rand(IMP_CATS[cat].length)];
+  const recent = store.get('impRecent', []);
+  const choices = IMP_CATS[cat].filter(w => !recent.includes(w));
+  const word = (choices.length ? choices : IMP_CATS[cat])[rand((choices.length ? choices : IMP_CATS[cat]).length)];
+  store.set('impRecent', [word, ...recent].slice(0, 40));
   const imps = new Set(pickN(players.map((_, i) => i), impCfg.n));
   const cards = [{ em: '🤫', big: word, desc: `Category: ${cat}. Give clues that prove you know the word — without giving it away to the imposter.`, c: 'var(--imp)' },
     { em: '🎭', big: 'You are the Imposter', desc: (impCfg.hint ? `Category: ${cat}. ` : '') + 'Listen closely, blend in, and try to work out the secret word.' + (impCfg.n > 1 ? ` There are ${impCfg.n} imposters (you don't know each other).` : ''), c: 'var(--mafia)' }];
@@ -1498,7 +1620,7 @@ function impPlay(word, cat, imps) {
       <div class="row center" style="margin-top:16px"><button class="btn-p btn-lg" data-a="next">New round →</button><button data-a="setup">Settings</button></div>`, {
       quit() { impSetup(); }, setup: impSetup,
       timer() { end = end ? null : Date.now() + impCfg.secs * 1000; draw(); },
-      reveal() { shown = true; ding(); draw(); },
+      reveal() { if (!confirm('Reveal the imposter to everyone?')) return; shown = true; ding(); draw(); },
       next: impRound
     });
     if (end) {
@@ -1513,6 +1635,532 @@ function impPlay(word, cat, imps) {
     }
   };
   draw();
+}
+
+/* ================= DESI SPECIALS ================= */
+/* shared helpers for team games */
+function teamScoreBar(teams, scores, hl = -1) {
+  return `<div class="sb">${teams.map((_, t) => `<div class="t ${hl === t ? 'on' : ''}" style="--c:${TEAM_COLORS[t]}"><div class="n">${TEAM_NAMES[t]}</div><div class="s">${scores[t]}</div></div>`).join('')}</div>`;
+}
+function teamPicker(k, draw) {
+  const teams = syncTeams(k);
+  return {
+    html: `<div class="row" style="margin-top:14px"><h3 class="grow">Teams</h3><button data-a="shuf">🔀 Shuffle</button></div>
+      <div style="margin-top:10px">${teamEditor(teams, TEAM_COLORS, TEAM_NAMES.map(n => n + ' team'))}</div>`,
+    acts: {
+      shuf() { teamsCache = makeTeams(k); draw(); },
+      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teamsCache[t].splice(p, 1); teamsCache[(t + 1) % teamsCache.length].push(x); draw(); }
+    },
+    teams
+  };
+}
+const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function winnerBanner(teams, scores) {
+  const best = Math.max(...scores);
+  const w = teams.map((_, t) => t).filter(t => scores[t] === best);
+  return { w, txt: `🏆 ${w.map(t => TEAM_NAMES[t]).join(' & ')} ${w.length > 1 ? 'tie' : 'team wins'}!`, c: TEAM_COLORS[w[0]] };
+}
+
+/* ================= HOUSIE / TAMBOLA ================= */
+// a valid tambola ticket: 3 rows x 9 columns, 5 numbers per row, every column used,
+// column c holds c*10..c*10+9 (first column 1-9, last 80-90), numbers increase down each column
+function genTicket() {
+  for (let tries = 0; tries < 2000; tries++) {
+    const cnt = Array(9).fill(1); let extra = 6;
+    while (extra) { const c = rand(9); if (cnt[c] < 3) { cnt[c]++; extra--; } }
+    const grid = [0, 1, 2].map(() => Array(9).fill(0));
+    const rowCount = [0, 0, 0];
+    const order = shuffle([...Array(9).keys()]).sort((a, b) => cnt[b] - cnt[a]);
+    let ok = true;
+    for (const c of order) {
+      const rows = shuffle([0, 1, 2]).sort((a, b) => rowCount[a] - rowCount[b]).slice(0, cnt[c]);
+      if (rows.some(r => rowCount[r] >= 5)) { ok = false; break; }
+      rows.forEach(r => { grid[r][c] = 1; rowCount[r]++; });
+    }
+    if (!ok || rowCount.some(x => x !== 5)) continue;
+    for (let c = 0; c < 9; c++) {
+      const lo = c === 0 ? 1 : c * 10, hi = c === 8 ? 90 : c * 10 + 9;
+      const pool = []; for (let n = lo; n <= hi; n++) pool.push(n);
+      const nums = pickN(pool, cnt[c]).sort((a, b) => a - b);
+      let k = 0; for (let r = 0; r < 3; r++) if (grid[r][c]) grid[r][c] = nums[k++];
+    }
+    return grid.flat();
+  }
+  throw new Error('ticket');
+}
+const tRow = (t, r) => t.slice(r * 9, r * 9 + 9).filter(Boolean);
+const HZ_PRIZES = [
+  { k: 'early', n: 'Early Five', d: 'Any 5 numbers', nums: t => t.filter(Boolean), need: 5 },
+  { k: 'top', n: 'Top Line', d: 'All of the first row', nums: t => tRow(t, 0) },
+  { k: 'mid', n: 'Middle Line', d: 'All of the second row', nums: t => tRow(t, 1) },
+  { k: 'bot', n: 'Bottom Line', d: 'All of the third row', nums: t => tRow(t, 2) },
+  { k: 'corners', n: 'Four Corners', d: 'First & last number of the top and bottom rows', nums: t => [tRow(t, 0)[0], tRow(t, 0)[4], tRow(t, 2)[0], tRow(t, 2)[4]] },
+  { k: 'full', n: 'Full House', d: 'All 15 numbers', nums: t => t.filter(Boolean) },
+];
+const prizeOk = (p, t, called) => { const ns = p.nums(t), hit = ns.filter(n => called.has(n)).length; return hit >= (p.need || ns.length); };
+const HZ_CALLS = {
+  1: 'Kelly’s eye', 3: '3 Idiots!', 7: 'Lucky seven — Dhoni’s jersey', 8: 'One fat lady', 10: 'Sachin’s jersey', 11: 'Legs eleven',
+  13: 'Unlucky for some', 15: 'Independence Day — 15th August', 16: 'Sweet sixteen', 18: 'Virat’s jersey', 21: 'Key of the door',
+  22: 'Two little ducks', 26: 'Republic Day — 26th January', 36: 'Chhattis ka aankda', 45: 'Halfway there — Rohit’s jersey',
+  50: 'Half a century', 52: 'Bawan patte — a deck of cards', 56: 'Chhappan bhog', 66: 'Clickety click', 77: 'Sunset strip',
+  88: 'Two fat ladies', 90: 'Top of the house'
+};
+const hzSay = n => n < 10 ? `Only number ${n}` : `${Math.floor(n / 10)} and ${n % 10}, ${n}`;
+let hzCfg = store.get('hzCfg', { prizes: HZ_PRIZES.map(p => p.k), auto: 0, voice: true });
+let hzGame = null;
+function speak(text) {
+  if (muted || !hzCfg.voice || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(x => /en-IN/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
+    if (v) u.voice = v;
+    u.rate = .95; speechSynthesis.speak(u);
+  } catch {}
+}
+function hzSetup() {
+  setHostCard(null); inGame = false; hzStop();
+  const draw = () => {
+    sendAll(() => ({ card: null, view: { v: 'wait', em: '🎟️', msg: 'Housie is about to start — your ticket is coming!' } }));
+    view(`${topBar('Housie (Tambola)', 'Setup')}
+      <div class="grid g2"><div class="card"><h3>🏆 Prizes</h3><p class="small">Tap to switch prizes on or off. Full House is always on.</p>
+        <div class="stack" style="margin-top:10px">${HZ_PRIZES.map(p => `<button class="prizebtn ${hzCfg.prizes.includes(p.k) ? 'on' : ''}" data-a="prize" data-v="${p.k}" ${p.k === 'full' ? 'disabled' : ''}><b>${hzCfg.prizes.includes(p.k) ? '✅' : '⬜'} ${p.n}</b><span>${p.d}</span></button>`).join('')}</div></div>
+      <div class="card"><h3>📣 Calling</h3>
+        <div class="stepper"><div><div class="nm">Auto-call numbers</div><div class="ds">Or tap “Next number” yourself</div></div>
+          <div class="seg">${[[0, 'Off'], [6, '6s'], [10, '10s'], [15, '15s']].map(([v, l]) => `<button class="${hzCfg.auto === v ? 'on' : ''}" data-a="auto" data-v="${v}">${l}</button>`).join('')}</div></div>
+        <div class="stepper"><div><div class="nm">Read numbers out loud</div><div class="ds">“4 and 5, 45 — halfway there!”</div></div>
+          <div class="seg"><button class="${hzCfg.voice ? 'on' : ''}" data-a="voice" data-v="1">On</button><button class="${!hzCfg.voice ? 'on' : ''}" data-a="voice" data-v="0">Off</button></div></div>
+        <div class="hr"></div><h3>🎟️ Tickets</h3>
+        <p class="small">Everyone on the player list gets one ticket. ${live() ? `📱 ${phoneCount()} on phones get theirs automatically (tap to mark, claim with one button).` : 'Open a room on the Players screen so people get their ticket on their phone.'} Anyone else can use a printed ticket.${hostName ? ` Yours (${esc(hostName)}) is under “🎟️ My ticket”.` : ''}</p>
+      </div></div>
+      <details class="card"><summary>📖 How to play</summary><ul class="rules">
+        <li>Numbers 1–90 are called one at a time. Mark them on your ticket.</li>
+        <li>Complete a pattern (Early Five, a line, four corners, Full House) and <b>claim it</b> — on your phone, or shout and the host checks it with “Check a claim”.</li>
+        <li>The app checks every claim against the called numbers. A wrong claim is a <b>Bogey!</b></li>
+        <li>Each prize goes to the first valid claim (people who claim on the same number share it).</li></ul></details>
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start">🎟️ Deal tickets & start</button></div>`, {
+      home,
+      prize(k) { const s = new Set(hzCfg.prizes); s.has(k) ? s.delete(k) : s.add(k); hzCfg.prizes = HZ_PRIZES.map(p => p.k).filter(x => s.has(x) || x === 'full'); store.set('hzCfg', hzCfg); draw(); },
+      auto(v) { hzCfg.auto = +v; store.set('hzCfg', hzCfg); draw(); },
+      voice(v) { hzCfg.voice = v === '1'; store.set('hzCfg', hzCfg); draw(); },
+      start() { store.set('hzCfg', hzCfg); hzStart(); }
+    }, { roster: draw });
+  };
+  draw();
+}
+function hzStop() { if (hzGame) { clearInterval(hzGame.timer); hzGame.timer = null; hzGame.active = false; } document.getElementById('myticket')?.remove(); try { speechSynthesis.cancel(); } catch {} }
+function hzStart() {
+  inGame = true; keepAwake();
+  const tickets = {}; players.forEach(p => tickets[p] = genTicket());
+  hzGame = { id: rid(), tickets, order: shuffle([...Array(90)].map((_, i) => i + 1)), called: [], prizes: HZ_PRIZES.filter(p => hzCfg.prizes.includes(p.k)).map(p => ({ ...p, won: [], at: null })),
+    feed: [], timer: null, active: true, auto: hzCfg.auto, paused: false, toasts: {} };
+  hzPlay();
+}
+function hzClaim(name, k, viaHost) {
+  const g = hzGame; if (!g) return;
+  const p = g.prizes.find(x => x.k === k); const t = g.tickets[name];
+  if (!p || !t) return;
+  const called = new Set(g.called);
+  if (p.won.includes(name)) return;
+  if (p.won.length && p.at !== g.called.length) { g.toasts[name] = { t: Date.now(), txt: `${p.n} was already won by ${p.won.join(' & ')}` }; hzPush(); if (viaHost) toast(`${p.n} already won by ${p.won.join(' & ')}`); return; }
+  if (prizeOk(p, t, called)) {
+    p.won.push(name); p.at = g.called.length; ding(); speak(`${name} wins ${p.n}!`);
+    g.feed.unshift({ ok: true, txt: `🎉 ${name} — ${p.n}!` });
+  } else {
+    buzzer(); g.feed.unshift({ ok: false, txt: `❌ Bogey! ${name}'s ${p.n} isn't complete` });
+    g.toasts[name] = { t: Date.now(), txt: `❌ Bogey! Your ${p.n} isn't complete yet.` };
+  }
+  hzPush(); hzRender();
+}
+function hzPush() {
+  const g = hzGame; if (!g) return;
+  const last = g.called[g.called.length - 1] || null;
+  const prizes = g.prizes.map(p => ({ k: p.k, n: p.n, won: p.won }));
+  const done = g.prizes.every(p => p.won.length);
+  players.forEach(n => { if (g.tickets[n]) send(n, { card: null, view: { v: 'ticket', gid: g.id, t: g.tickets[n], called: g.called, last, call: last ? HZ_CALLS[last] || '' : '', prizes, over: done, toast: g.toasts[n] || null } }); });
+}
+function hzNext() {
+  const g = hzGame; if (!g || !g.active) return;
+  if (g.prizes.every(p => p.won.length) || !g.order.length) return hzRender();
+  const n = g.order.shift(); g.called.push(n);
+  beep(740, .08); speak(`${hzSay(n)}${HZ_CALLS[n] ? '. ' + HZ_CALLS[n] : ''}`);
+  hzPush(); hzRender();
+}
+function hzAutoSync() {
+  const g = hzGame; if (!g) return;
+  clearInterval(g.timer); g.timer = null;
+  if (g.active && g.auto && !g.paused && !g.prizes.every(p => p.won.length) && g.order.length)
+    g.timer = setInterval(() => { if (!hzGame || hzGame !== g || !g.active) return clearInterval(g.timer); hzNext(); }, g.auto * 1000);
+}
+function hzTicketHTML(t, called, opts = {}) {
+  return `<div class="ticket">${t.map((n, i) => n ? `<button class="tc ${called.has(n) ? 'hit' : ''} ${opts.marks && opts.marks.has(n) ? 'mk' : ''}" ${opts.tap ? `data-a="mk" data-v="${n}"` : 'tabindex="-1"'}>${n}</button>` : '<span class="tc blank"></span>').join('')}</div>`;
+}
+function hzPlay() {
+  hzGame.active = true; hzAutoSync(); hzPush(); hzRender();
+}
+function hzRender() {
+  const g = hzGame; if (!g || !g.active) return;
+  const called = new Set(g.called), last = g.called[g.called.length - 1];
+  const over = g.prizes.every(p => p.won.length) || !g.order.length;
+  if (over) { clearInterval(g.timer); g.timer = null; }
+  const myT = hostName && g.tickets[hostName];
+  const offPhone = players.filter(p => !isOn(p) && !isMe(p));
+  const keepCp = $('#cp')?.value, keepCz = $('#cz')?.value;
+  view(`${topBar('Housie', `${g.called.length} of 90 called`, 'quit', myT ? '<button class="btn-sm btn-me" data-a="myt">🎟️ My ticket</button>' : '')}
+    ${over ? `<div class="banner" style="background:#ffd16622;color:#ffd166;margin-bottom:14px">🏁 ${g.prizes.every(p => p.won.length) ? 'All prizes won!' : 'All 90 numbers called!'}</div>` : ''}
+    <div class="hzgrid"><div class="card center hzcall">
+      <div class="ball ${last ? 'pop' : ''}" ${last ? `key="${last}"` : ''}>${last || '–'}</div>
+      <div class="calltxt">${last ? esc(hzSay(last)) : 'Press “Next number” to begin'}</div>
+      ${last && HZ_CALLS[last] ? `<div class="callrhyme">“${esc(HZ_CALLS[last])}”</div>` : ''}
+      <div class="recent">${g.called.slice(-6, -1).reverse().map(n => `<span>${n}</span>`).join('')}</div>
+      <div class="row center" style="margin-top:14px">${over ? '<button class="btn-p btn-lg" data-a="again">New game</button>'
+        : `<button class="btn-p btn-lg" data-a="next">🎱 Next number</button>
+        ${g.auto ? `<button data-a="pause">${g.paused ? '▶ Resume auto' : '⏸ Pause auto'}</button>` : ''}`}</div>
+      <p class="small" style="margin:10px 0 0">${g.auto ? `Auto-calling every ${g.auto}s` : 'Tip: press the space bar for the next number'}</p></div>
+    <div class="card"><h3>🏆 Prizes</h3><div class="stack" style="margin-top:10px">${g.prizes.map(p => `<div class="prow ${p.won.length ? 'won' : ''}"><b>${p.n}</b><span>${p.won.length ? '🎉 ' + p.won.map(esc).join(' & ') : 'open'}</span></div>`).join('')}</div>
+      ${g.feed.length ? `<div class="hr"></div><div class="feed">${g.feed.slice(0, 5).map(f => `<div class="${f.ok ? 'ok' : 'bad'}">${esc(f.txt)}</div>`).join('')}</div>` : ''}</div></div>
+    <div class="card"><h3>Board</h3><div class="hzboard" style="margin-top:10px">${[...Array(90)].map((_, i) => `<span class="${called.has(i + 1) ? 'on' : ''} ${last === i + 1 ? 'last' : ''}">${i + 1}</span>`).join('')}</div></div>
+    <div class="grid g2"><div class="card"><h3>🙋 Check a claim</h3><p class="small">Someone shouted a claim? Pick them and the prize — the app checks their ticket.</p>
+      <div class="row" style="margin-top:8px"><select id="cp" style="flex:1;min-width:140px">${players.map(p => `<option>${esc(p)}</option>`).join('')}</select>
+      <select id="cz" style="flex:1;min-width:140px">${g.prizes.filter(p => !p.won.length || p.at === g.called.length).map(p => `<option value="${p.k}">${p.n}</option>`).join('')}</select>
+      <button data-a="check">Check</button></div></div>
+    <div class="card"><h3>🎟️ Tickets</h3><p class="small">${phoneCount() ? `📱 ${phoneCount()} on phones. ` : ''}${offPhone.length ? `${offPhone.length} without a phone: ${offPhone.map(esc).join(', ')}.` : 'Everyone has a ticket on a device.'}</p>
+      <div class="row">${offPhone.length ? '<button data-a="print">🖨️ Print / show paper tickets</button>' : ''}</div></div></div>`, {
+    quit() { if (over || confirm('End this Housie game?')) { hzStop(); hzSetup(); } },
+    next: hzNext,
+    pause() { g.paused = !g.paused; hzAutoSync(); hzRender(); },
+    again() { hzStop(); hzSetup(); },
+    check() { const n = $('#cp').value, k = $('#cz').value; if (!k) return toast('No open prizes'); hzClaim(n, k, true); },
+    print() { hzPrint(offPhone); },
+    myt() { hzMyTicket(); }
+  }, { act(name, m) { if (m.a === 'claim') hzClaim(name, m.k); }, roster() { const t = hzGame.tickets; players.forEach(p => { if (!t[p]) t[p] = genTicket(); }); hzPush(); hzRender(); } });
+  screenTag = 'housie';
+  if (keepCp && $('#cp')) $('#cp').value = keepCp;
+  if (keepCz && $('#cz') && [...$('#cz').options].some(o => o.value === keepCz)) $('#cz').value = keepCz;
+  if (myT && document.getElementById('myticket')) hzMyTicket(true);
+}
+function hzMyTicket(refresh) {
+  const g = hzGame; const t = g && g.tickets[hostName]; if (!t) return;
+  let o = document.getElementById('myticket');
+  if (!o) { if (refresh) return; o = document.createElement('div'); o.id = 'myticket'; o.className = 'overlay'; document.body.appendChild(o); }
+  const called = new Set(g.called), last = g.called[g.called.length - 1];
+  o.innerHTML = `<div style="max-width:620px;margin:0 auto"><div class="row"><h2 class="grow">🎟️ ${esc(hostName)}'s ticket</h2><button id="mtclose">✕ Close</button></div>
+    <p>Last number: <b style="color:var(--text);font-size:22px">${last || '–'}</b> · called numbers are marked automatically</p>
+    ${hzTicketHTML(t, called)}
+    <div class="stack" style="margin-top:14px">${g.prizes.map(p => p.won.includes(hostName) || (p.won.length && p.at !== g.called.length) ? `<div class="prow won"><b>${p.n}</b><span>🎉 ${p.won.map(esc).join(' & ')}</span></div>`
+      : `<button class="btn-p" data-mt="${p.k}">🙋 Claim ${p.n}</button>`).join('')}</div></div>`;
+  o.querySelector('#mtclose').onclick = () => o.remove();
+  o.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { hzClaim(hostName, b.dataset.mt, true); hzMyTicket(true); });
+}
+function hzPrint(names) {
+  const g = hzGame;
+  view(`<div class="noprint">${topBar('Paper tickets', 'Housie', 'back')}<div class="row" style="margin-bottom:14px"><p class="grow" style="margin:0">Print these (or let each person copy theirs onto paper). Numbers are checked against these tickets when someone claims.</p><button class="btn-p" data-a="pr">🖨️ Print</button></div></div>
+    <div class="printgrid">${names.map(n => `<div class="pticket"><div class="pname">🎟️ ${esc(n)}</div>${hzTicketHTML(g.tickets[n], new Set())}</div>`).join('')}</div>`, { back: hzRender, pr() { window.print(); } });
+}
+
+/* ================= DUMB CHARADES (Bollywood) ================= */
+const DC_MOVIES = [...new Set(['Sholay', 'Dilwale Dulhania Le Jayenge', '3 Idiots', 'Lagaan', 'Kabhi Khushi Kabhie Gham', 'Kuch Kuch Hota Hai', 'Dangal', 'PK', 'Zindagi Na Milegi Dobara', 'Andaz Apna Apna', 'Hera Pheri', 'Munna Bhai MBBS', 'Jab We Met', 'Om Shanti Om', 'Gully Boy', 'Queen', 'Chak De India', 'Taare Zameen Par', 'Bajrangi Bhaijaan', 'Baahubali', 'Kal Ho Naa Ho', 'Devdas', 'Mughal-e-Azam', 'Yeh Jawaani Hai Deewani', 'Dil Chahta Hai', 'Golmaal', 'Rang De Basanti', 'Pathaan', 'Hum Aapke Hain Koun', 'Mohabbatein', 'Mr. India', 'Don', 'Deewaar', 'Zanjeer', 'Anand', 'Amar Akbar Anthony', 'Chupke Chupke', 'Padosan', 'Mera Naam Joker', 'Pakeezah', 'Mother India', 'Guide', 'Qayamat Se Qayamat Tak', 'Maine Pyar Kiya', 'Baazigar', 'Darr', 'Dil To Pagal Hai', 'Hum Dil De Chuke Sanam', 'Kaho Naa Pyaar Hai', 'Gadar', 'Koi Mil Gaya', 'Main Hoon Na', 'Veer-Zaara', 'Swades', 'Black', 'Bunty Aur Babli', 'Dhoom', 'Krrish', 'Lage Raho Munna Bhai', 'Chennai Express', 'Ghajini', 'Rab Ne Bana Di Jodi', 'Dabangg', 'Barfi', 'Kahaani', 'Piku', 'Bajirao Mastani', 'Padmaavat', 'Sultan', 'Tiger Zinda Hai', 'Stree', 'Andhadhun', 'Uri', 'Kabir Singh', 'Chhichhore', 'War', 'Tanhaji', 'Shershaah', 'Pushpa', 'RRR', 'KGF', 'Brahmastra', 'Jawan', 'Animal', 'Rocky Aur Rani Kii Prem Kahaani', '12th Fail', 'Laapataa Ladies', 'Bhool Bhulaiyaa', 'Welcome', 'Housefull', 'Singham', 'Chalti Ka Naam Gaadi', 'Jaane Bhi Do Yaaro', 'Border', 'Rangeela', 'Kuch Kuch Hota Hai', 'Jodhaa Akbar', 'Kal Ho Naa Ho', 'Bodyguard', 'Ek Tha Tiger', 'Dil Se', 'Taal', 'Hum Saath-Saath Hain', 'Kabhi Alvida Naa Kehna', 'Wake Up Sid', 'Rockstar', 'Kites', 'Fanaa', 'Dostana'])];
+const DC_SONGS = ['Chaiyya Chaiyya', 'Tujhe Dekha To', 'Kajra Re', 'Lungi Dance', 'Munni Badnaam Hui', 'Sheila Ki Jawani', 'Tum Hi Ho', 'Kabira', 'Gallan Goodiyaan', 'London Thumakda', 'Balam Pichkari', 'Badtameez Dil', 'Nagada Sang Dhol', 'Desi Girl', 'Mauja Hi Mauja', 'Chammak Challo', 'Jai Ho', 'Dola Re Dola', 'Ek Do Teen', 'Mere Sapno Ki Rani', 'Yeh Dosti', 'Suraj Hua Maddham', 'Senorita', 'Malhari', 'Ghoomar', 'Naatu Naatu', 'Jhoome Jo Pathaan', 'Kesariya', 'Srivalli', 'Tujh Mein Rab Dikhta Hai', 'Gerua', 'Channa Mereya', 'Bole Chudiyan', 'Say Shava Shava', 'Mehndi Laga Ke Rakhna', 'Dil To Pagal Hai', 'Pretty Woman', 'Tunak Tunak Tun', 'Kar Gayi Chull', 'Kala Chashma', 'Swag Se Swagat', 'Zingaat', 'Dilbar', 'Ainvayi Ainvayi', 'Ghungroo', 'Tum Tak', 'Raabta', 'Agar Tum Saath Ho'];
+const DC_SIGNS = [['🎬', 'Movie: crank an old film camera'], ['🎵', 'Song: pretend to sing'], ['☝️', 'Number of words: hold up fingers'], ['🤏', 'A small word (ka, ki, se…): pinch fingers'], ['👂', 'Sounds like: tug your ear'], ['✂️', 'Syllables: fingers on your forearm'], ['🙅', 'No talking, no lip-syncing, no pointing at things in the room!']];
+let dcCfg = store.get('dcCfg', { teams: 2, secs: 90, turns: 3, cat: 'movies' });
+function dcSetup() {
+  setHostCard(null); inGame = false;
+  const draw = () => {
+    const tp = teamPicker(dcCfg.teams, draw);
+    sendAll(n => ({ card: null, view: { v: 'wait', em: '🎬', msg: `Dumb Charades — you're on the ${TEAM_NAMES[tp.teams.findIndex(t => t.includes(n))] || ''} team` } }));
+    view(`${topBar('Dumb Charades', 'Setup')}
+      <div class="grid g2"><div class="card">
+        ${stepper('Teams', '', dcCfg.teams, 'nteams', 2, 4)}
+        ${stepper('Seconds to act', '', dcCfg.secs, 'secs', 30, 240)}
+        ${stepper('Turns per team', '', dcCfg.turns, 'turns', 1, 10)}
+        <div class="stepper"><div><div class="nm">What to act</div></div><div class="seg">${[['movies', '🎬 Movies'], ['songs', '🎵 Songs'], ['both', '🔀 Both']].map(([k, l]) => `<button class="${dcCfg.cat === k ? 'on' : ''}" data-a="cat" data-v="${k}">${l}</button>`).join('')}</div></div>
+      </div>
+      <div class="card"><h3>📖 Classic signs</h3><ul class="rules">${DC_SIGNS.map(([e, t]) => `<li>${e} ${esc(t)}</li>`).join('')}</ul>
+        <p class="small">The actor's title shows on <b>their phone</b> if they've joined — otherwise hand them this device to peek.</p></div></div>
+      ${tp.html}
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${tp.teams.some(t => !t.length) ? 'disabled' : ''}>Lights, camera… →</button></div>`, {
+      home, ...tp.acts,
+      nteams(v) { dcCfg.teams += +v; teamsCache = makeTeams(dcCfg.teams); draw(); },
+      secs(v) { dcCfg.secs = Math.min(240, Math.max(30, dcCfg.secs + v * 15)); draw(); },
+      turns(v) { dcCfg.turns += +v; draw(); },
+      cat(k) { dcCfg.cat = k; draw(); },
+      start() { store.set('dcCfg', dcCfg); dcPlay(teamsCache.map(t => t.slice())); }
+    }, { roster: draw });
+  };
+  draw();
+}
+function dcPlay(teams) {
+  inGame = true; keepAwake();
+  const pool = dcCfg.cat === 'movies' ? DC_MOVIES.map(t => ['🎬 Movie', t]) : dcCfg.cat === 'songs' ? DC_SONGS.map(t => ['🎵 Song', t]) : [...DC_MOVIES.map(t => ['🎬 Movie', t]), ...DC_SONGS.map(t => ['🎵 Song', t])];
+  const st = { deck: shuffle(pool), turn: 0, team: 0, actor: teams.map(() => 0), scores: teams.map(() => 0), total: teams.length * dcCfg.turns, log: [] };
+  const quit = () => { if (confirm('End this game?')) dcSetup(); };
+  const words = t => t.split(/\s+/).filter(Boolean).length;
+  const draw0 = () => {
+    if (st.turn >= st.total) return end();
+    if (!st.deck.length) st.deck = shuffle(pool);
+    const t = st.team, actor = teams[t][st.actor[t] % teams[t].length];
+    let [kind, title] = st.deck.shift(); let swaps = 1, peek = false;
+    const pre = () => {
+      sendAll(n => n === actor ? { view: { v: 'charade', started: false, kind, title, words: words(title), swaps, team: TEAM_NAMES[t], c: TEAM_COLORS[t], secs: dcCfg.secs } }
+        : { view: { v: 'wait', em: '🎬', msg: `${TEAM_NAMES[t]} team — ${actor} is acting!` } });
+      const onPh = isOn(actor) && !isMe(actor);
+      view(`${topBar('Dumb Charades', `Turn ${st.turn + 1} of ${st.total}`, 'quit')}
+        <div class="reveal-wrap" style="min-height:48vh"><div class="tag" style="background:${TEAM_COLORS[t]};color:#fff">${TEAM_NAMES[t]} team</div>
+        <h1>🎭 ${esc(actor)}, you're acting!</h1>
+        ${onPh ? `<p style="font-size:18px">📱 Your ${kind.toLowerCase().replace(/^\S+ /, '')} is on your phone. Press Start there when you're ready.</p>`
+          : peek ? `<div class="secret" style="--c:${TEAM_COLORS[t]}"><div class="tag">${kind} · ${words(title)} word${words(title) > 1 ? 's' : ''}</div><div class="big">${esc(title)}</div></div>
+            <div class="row center"><button data-a="hide">🙈 Hide</button>${swaps ? '<button class="btn-ghost" data-a="swap">🔄 Swap title (1)</button>' : ''}</div>`
+          : `<p style="font-size:18px">Only ${esc(actor)} should look!</p><button class="btn-lg" data-a="peek">👀 ${esc(actor)}: peek at the title</button>`}
+        <button class="btn-g btn-lg" data-a="go">▶ Start ${dcCfg.secs}s</button></div>
+        ${teamScoreBar(teams, st.scores, t)}`, {
+        quit, go: run,
+        peek() { peek = true; pre(); }, hide() { peek = false; pre(); },
+        swap() { if (!swaps) return; swaps--; if (!st.deck.length) st.deck = shuffle(pool); [kind, title] = st.deck.shift(); pre(); }
+      }, { act(n, m) { if (n !== actor) return; if (m.a === 'start') run(); if (m.a === 'swap' && swaps) { swaps--; if (!st.deck.length) st.deck = shuffle(pool); [kind, title] = st.deck.shift(); pre(); } } });
+    };
+    const run = () => {
+      const end_ = Date.now() + dcCfg.secs * 1000; let over = false, timer, show = false;
+      const finish = ok => {
+        if (over) return; over = true; clearInterval(timer);
+        if (ok) { st.scores[t]++; ding(); } else buzzer();
+        st.log.push({ t, title, ok });
+        st.actor[t]++; st.turn++; st.team = (t + 1) % teams.length;
+        sendAll(() => ({ view: { v: 'info', em: ok ? '🎉' : '⏰', big: ok ? 'Guessed it!' : 'Not this time', desc: `It was “${title}” (${kind.replace(/^\S+ /, '').toLowerCase()}).`, c: TEAM_COLORS[t] } }));
+        view(`<div class="reveal-wrap" style="min-height:44vh"><div style="font-size:70px">${ok ? '🎉' : '⏰'}</div><h1>${ok ? `+1 ${TEAM_NAMES[t]} team!` : "Time's up!"}</h1>
+          <p style="font-size:20px">It was <b style="color:var(--text)">“${esc(title)}”</b></p>
+          <button class="btn-p btn-lg" data-a="n">${st.turn >= st.total ? 'See final scores →' : `Next: ${TEAM_NAMES[st.team]} team →`}</button></div>${teamScoreBar(teams, st.scores)}`, { n: draw0 });
+      };
+      const draw = () => {
+        if (over) return;
+        const left = Math.max(0, Math.ceil((end_ - Date.now()) / 1000));
+        sendAll(n => n === actor ? { view: { v: 'charade', started: true, kind, title, words: words(title), left: end_ - Date.now(), team: TEAM_NAMES[t], c: TEAM_COLORS[t] } }
+          : { view: { v: 'wait', em: '🤫', msg: `${TEAM_NAMES[t]} team, guess! ${actor} is acting.` } });
+        view(`<div class="row" style="margin-bottom:8px"><span class="tag" style="background:${TEAM_COLORS[t]};color:#fff">${TEAM_NAMES[t]}</span><span class="tag">🎭 ${esc(actor)}</span><span class="grow"></span><span class="tag">${kind}</span></div>
+          <div class="tbar"><i id="bar" style="width:${Math.max(0, (end_ - Date.now()) / (dcCfg.secs * 1000) * 100)}%"></i></div>
+          <div class="reveal-wrap" style="min-height:48vh"><div class="timer ${left <= 10 ? 'low' : ''}" id="tm">${left}</div>
+          <p style="font-size:20px">${kind} · <b style="color:var(--text)">${words(title)} word${words(title) > 1 ? 's' : ''}</b></p>
+          ${show ? `<div class="word" style="font-size:clamp(30px,7vw,64px)">${esc(title)}</div>` : '<button class="btn-ghost btn-sm holdbtn" id="hold">👁️ Actor: press & hold to see the title</button>'}</div>
+          <div class="row center"><button class="btn-lg" data-a="no" style="min-width:150px">🏳️ Give up</button><button class="btn-g btn-lg" data-a="ok" style="min-width:220px">✅ Guessed it!</button></div>`, {
+          ok() { finish(true); }, no() { finish(false); }
+        }, { act(n, m) { if (n !== actor) return; if (m.a === 'got') finish(true); if (m.a === 'giveup') finish(false); } });
+        const h = $('#hold');
+        if (h) {
+          const on = e => { e.preventDefault(); if (!$('#peekt')) h.insertAdjacentHTML('afterend', `<div class="word" id="peekt" style="font-size:clamp(30px,7vw,64px)">${esc(title)}</div>`); };
+          const off = () => $('#peekt')?.remove();
+          h.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, off)); h.addEventListener('contextmenu', e => e.preventDefault());
+        }
+      };
+      draw();
+      timer = setInterval(() => {
+        const ms = end_ - Date.now(), s = Math.max(0, Math.ceil(ms / 1000));
+        const tm = $('#tm'), bar = $('#bar');
+        if (tm) { tm.textContent = s; tm.classList.toggle('low', s <= 10); }
+        if (bar) bar.style.width = Math.max(0, ms / (dcCfg.secs * 1000) * 100) + '%';
+        if (s <= 5 && s > 0 && ms % 1000 > 750) beep(660, .06);
+        if (ms <= 0) finish(false);
+      }, 250);
+    };
+    pre();
+  };
+  const end = () => {
+    inGame = false;
+    const W = winnerBanner(teams, st.scores);
+    sendAll(() => ({ view: { v: 'info', em: '🏆', big: W.txt.replace('🏆 ', ''), desc: teams.map((_, t) => `${TEAM_NAMES[t]} ${st.scores[t]}`).join(' · '), c: W.c } }));
+    view(`${topBar('Final scores', 'Dumb Charades')}<div class="banner" style="background:color-mix(in srgb,${W.c} 22%,var(--card));color:${W.c}">${W.txt}</div>
+      <div style="margin-top:14px">${teamScoreBar(teams, st.scores)}</div>
+      <div class="card" style="margin-top:14px"><h3>What was acted</h3><div class="chips" style="margin-top:10px">${st.log.map(l => `<span class="chip plain" style="border:1.5px solid ${TEAM_COLORS[l.t]}">${l.ok ? '✅' : '❌'} ${esc(l.title)}</span>`).join('')}</div></div>
+      <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: dcSetup });
+  };
+  draw0();
+}
+
+/* ================= ANTAKSHARI ================= */
+const AK_LETTERS = ['A', 'B', 'Bh', 'Ch', 'D', 'Dh', 'E', 'G', 'Gh', 'H', 'I', 'J', 'K', 'Kh', 'L', 'M', 'N', 'O', 'P', 'Ph', 'R', 'S', 'Sh', 'T', 'Th', 'U', 'V', 'Y', 'Z'];
+const AK_START = ['A', 'B', 'Ch', 'D', 'G', 'H', 'J', 'K', 'M', 'N', 'P', 'R', 'S', 'T', 'Y'];
+const AK_CHALLENGES = ['💔 A sad song', '🌧️ A rain song (baarish, saawan, megha…)', '❤️ A song with “Dil” in it', '🌙 A song with “Chand” or “Raat” in it', '👫 A duet — two of you sing together', '💃 Sing AND dance a few steps', '📻 An old classic (before 1980)', '🎉 A wedding or sangeet song', '🙋 A song with a person’s name in it', '👑 A Shah Rukh Khan song', '💪 A Salman Khan song', '🎸 A non-Hindi song (Punjabi, Tamil, Gujarati…)', '🤫 Hum it — no words! Your team guesses the song', '🔢 A song with a number in it (ek, do, teen…)', '🌸 A song with a colour or a flower in it', '🚂 A travel / journey song', '🕺 A song from the 90s', '👩‍❤️‍👨 A romantic song from the last 10 years'];
+let akCfg = store.get('akCfg', { teams: 2, secs: 30, rounds: 8, challenges: true });
+function akSetup() {
+  setHostCard(null); inGame = false;
+  const draw = () => {
+    const tp = teamPicker(akCfg.teams, draw);
+    sendAll(n => ({ card: null, view: { v: 'wait', em: '🎤', msg: `Antakshari — you're on the ${TEAM_NAMES[tp.teams.findIndex(t => t.includes(n))] || ''} team` } }));
+    view(`${topBar('Antakshari', 'Setup')}
+      <div class="grid g2"><div class="card">
+        ${stepper('Teams', '', akCfg.teams, 'nteams', 2, 4)}
+        ${stepper('Seconds to start singing', '', akCfg.secs, 'secs', 10, 90)}
+        ${stepper('Rounds', 'Each round, every team sings once', akCfg.rounds, 'rounds', 2, 30)}
+        <div class="stepper"><div><div class="nm">Challenge rounds</div><div class="ds">Every 4th turn: rain song, duet, sing & dance…</div></div>
+          <div class="seg"><button class="${akCfg.challenges ? 'on' : ''}" data-a="ch" data-v="1">On</button><button class="${!akCfg.challenges ? 'on' : ''}" data-a="ch" data-v="0">Off</button></div></div>
+      </div>
+      <div class="card"><h3>📖 How to play</h3><ul class="rules">
+        <li>The screen shows a letter. The team on turn must start singing a Bollywood song that <b>begins with that letter</b> before time runs out.</li>
+        <li>Sing at least one full line. Then tap the <b>last letter</b> your song ended on — the next team must start with it.</li>
+        <li>Can't think of one? The turn passes to the next team with the same letter, and no point.</li>
+        <li>No repeating a song already sung!</li></ul></div></div>
+      ${tp.html}
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${tp.teams.some(t => !t.length) ? 'disabled' : ''}>🎤 Start singing →</button></div>`, {
+      home, ...tp.acts,
+      nteams(v) { akCfg.teams += +v; teamsCache = makeTeams(akCfg.teams); draw(); },
+      secs(v) { akCfg.secs = Math.min(90, Math.max(10, akCfg.secs + v * 5)); draw(); },
+      rounds(v) { akCfg.rounds += +v; draw(); },
+      ch(v) { akCfg.challenges = v === '1'; draw(); },
+      start() { store.set('akCfg', akCfg); akPlay(teamsCache.map(t => t.slice())); }
+    }, { roster: draw });
+  };
+  draw();
+}
+function akPlay(teams) {
+  inGame = true; keepAwake();
+  const st = { letter: AK_START[rand(AK_START.length)], team: 0, turn: 0, total: teams.length * akCfg.rounds, scores: teams.map(() => 0), chDeck: shuffle(AK_CHALLENGES) };
+  const quit = () => { if (confirm('End this game?')) akSetup(); };
+  let timer;
+  const turn = () => {
+    clearInterval(timer);
+    if (st.turn >= st.total) return end();
+    const t = st.team;
+    const ch = akCfg.challenges && st.turn % 4 === 3 ? (st.chDeck.length ? st.chDeck.shift() : (st.chDeck = shuffle(AK_CHALLENGES)).shift()) : null;
+    const end_ = Date.now() + akCfg.secs * 1000; let stage = 'think';
+    const draw = () => {
+      const left = Math.max(0, Math.ceil((end_ - Date.now()) / 1000));
+      sendAll(() => ({ view: { v: 'info', em: '🎤', big: ch ? ch : `“${st.letter}”`, desc: ch ? `${TEAM_NAMES[t]} team — challenge round!` : `${TEAM_NAMES[t]} team: sing a song starting with “${st.letter}”`, c: TEAM_COLORS[t] } }));
+      view(`${topBar('Antakshari', `Turn ${st.turn + 1} of ${st.total}`, 'quit')}
+        <div class="reveal-wrap" style="min-height:52vh"><div class="tag" style="background:${TEAM_COLORS[t]};color:#fff">${TEAM_NAMES[t]} team's turn</div>
+        ${ch ? `<div class="phase" style="--c:var(--imp);font-size:16px">⭐ Challenge round</div><h1 style="max-width:720px">${esc(ch)}</h1>`
+          : `<p style="font-size:20px;margin:0">Start a song with</p><div class="akletter">${esc(st.letter)}</div>`}
+        ${stage === 'think' ? `<div class="timer ${left <= 5 ? 'low' : ''}" id="tm" style="font-size:56px">${left}</div>
+          <div class="row center"><button class="btn-lg" data-a="fail">❌ Couldn't</button><button class="btn-g btn-lg" data-a="sang">🎶 They're singing!</button></div>`
+          : `<h3>Which letter did the song <u>end</u> on?</h3><div class="letters">${AK_LETTERS.map(l => `<button data-a="last" data-v="${l}">${l}</button>`).join('')}</div>`}
+        </div>${teamScoreBar(teams, st.scores, t)}`, {
+        quit,
+        sang() { clearInterval(timer); stage = 'end'; draw(); },
+        fail() { clearInterval(timer); buzzer(); st.team = (t + 1) % teams.length; st.turn++; turn(); },
+        last(l) { st.scores[t]++; ding(); st.letter = l; st.team = (t + 1) % teams.length; st.turn++; turn(); }
+      });
+    };
+    draw();
+    timer = setInterval(() => {
+      if (stage !== 'think') return clearInterval(timer);
+      const ms = end_ - Date.now(), s = Math.max(0, Math.ceil(ms / 1000)); const tm = $('#tm');
+      if (tm) { tm.textContent = s; tm.classList.toggle('low', s <= 5); }
+      if (ms <= 0) { clearInterval(timer); buzzer(); if (tm) tm.textContent = "Time's up!"; }
+    }, 250);
+  };
+  const end = () => {
+    clearInterval(timer); inGame = false;
+    const W = winnerBanner(teams, st.scores);
+    sendAll(() => ({ view: { v: 'info', em: '🏆', big: W.txt.replace('🏆 ', ''), desc: teams.map((_, t) => `${TEAM_NAMES[t]} ${st.scores[t]}`).join(' · '), c: W.c } }));
+    view(`${topBar('Final scores', 'Antakshari')}<div class="banner" style="background:color-mix(in srgb,${W.c} 22%,var(--card));color:${W.c}">${W.txt}</div>
+      <div style="margin-top:14px">${teamScoreBar(teams, st.scores)}</div>
+      <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: akSetup });
+  };
+  turn();
+}
+
+/* ================= BOLLYWOOD EMOJI QUIZ ================= */
+const EQ = [
+  ['3️⃣🤪🎓', '3 Idiots', '2009 · Aamir Khan'], ['🔥🔥🤝🏍️', 'Sholay', '1975 · Amitabh Bachchan & Dharmendra'], ['❤️🏃‍♂️👰🚂', 'Dilwale Dulhania Le Jayenge', '1995 · Shah Rukh Khan & Kajol'],
+  ['🏏🇬🇧💰☀️', 'Lagaan', '2001 · Aamir Khan'], ['⭐⭐🌍👦🎨', 'Taare Zameen Par', '2007 · Aamir Khan'], ['🤼‍♀️👧👧🥇', 'Dangal', '2016 · Aamir Khan'],
+  ['🏑🇮🇳👩‍👩‍👧‍👧', 'Chak De! India', '2007 · Shah Rukh Khan'], ['😊😢👨‍👩‍👦‍👦🏰', 'Kabhi Khushi Kabhie Gham', '2001 · Shah Rukh Khan & Kajol'], ['📅❓💔🗽', 'Kal Ho Naa Ho', '2003 · Shah Rukh Khan'],
+  ['🚂👩‍🦰👨‍💼❤️', 'Jab We Met', '2007 · Shahid Kapoor & Kareena Kapoor'], ['🎤🏘️👦🔥', 'Gully Boy', '2019 · Ranveer Singh'], ['👑👰‍♀️✈️🇫🇷', 'Queen', '2014 · Kangana Ranaut'],
+  ['👽📻🙏', 'PK', '2014 · Aamir Khan'], ['🗡️👑❓🔪', 'Baahubali', '2015 & 2017 · Prabhas'], ['👨‍🔬⌚👻🇮🇳', 'Mr. India', '1987 · Anil Kapoor'],
+  ['📞💰👴👨👨', 'Hera Pheri', '2000 · Akshay Kumar, Suniel Shetty & Paresh Rawal'], ['🕶️👨‍⚕️🤗', 'Munna Bhai M.B.B.S.', '2003 · Sanjay Dutt'], ['🚗👬👨🇪🇸🐂', 'Zindagi Na Milegi Dobara', '2011 · Hrithik Roshan, Farhan Akhtar & Abhay Deol'],
+  ['🏔️🎒💃👓', 'Yeh Jawaani Hai Deewani', '2013 · Ranbir Kapoor & Deepika Padukone'], ['🐒🙏👧🇵🇰', 'Bajrangi Bhaijaan', '2015 · Salman Khan'], ['🍷💔🪔💃', 'Devdas', '2002 · Shah Rukh Khan'],
+  ['🎬🔥👻🔁', 'Om Shanti Om', '2007 · Shah Rukh Khan'], ['🚂🌴🗣️', 'Chennai Express', '2013 · Shah Rukh Khan'], ['🏍️💨💰🚔', 'Dhoom', '2004 · Abhishek Bachchan & John Abraham'],
+  ['🕶️🔫🌍👮', 'Don', '1978 / 2006 · Amitabh Bachchan / Shah Rukh Khan'], ['🎨🟡🇮🇳🎥', 'Rang De Basanti', '2006 · Aamir Khan'], ['🚀🏡💡🇮🇳', 'Swades', '2004 · Shah Rukh Khan'],
+  ['🪵🔴🧔🏽✋', 'Pushpa', '2021 · Allu Arjun'], ['🔥💧🐅🏃‍♂️🏃‍♂️', 'RRR', '2022 · N. T. Rama Rao Jr. & Ram Charan'], ['👑💃🪞🔥', 'Padmaavat', '2018 · Deepika Padukone'],
+  ['🏚️👻💃🌀', 'Bhool Bhulaiyaa', '2007 · Akshay Kumar'], ['🎹🕶️🔫🐇', 'Andhadhun', '2018 · Ayushmann Khurrana'], ['🚪✍️👻👠', 'Stree', '2018 · Rajkummar Rao'],
+  ['🏀🧑‍🦱👩💔👧', 'Kuch Kuch Hota Hai', '1998 · Shah Rukh Khan & Kajol'], ['💒🐕👟🎶', 'Hum Aapke Hain Koun..!', '1994 · Salman Khan & Madhuri Dixit'], ['❤️🙋‍♂️👨‍👨‍👦🏖️', 'Dil Chahta Hai', '2001 · Aamir Khan, Saif Ali Khan & Akshaye Khanna'],
+  ['🏃‍♂️🏃‍♂️🏃‍♂️🇮🇳🥇', 'Bhaag Milkha Bhaag', '2013 · Farhan Akhtar'], ['🏏🚂🎫7️⃣', 'M.S. Dhoni: The Untold Story', '2016 · Sushant Singh Rajput'], ['👑💃🧱', 'Mughal-e-Azam', '1960 · Dilip Kumar & Madhubala'],
+  ['🍬🤐👂❤️', 'Barfi!', '2012 · Ranbir Kapoor'], ['🍱📨💌', 'The Lunchbox', '2013 · Irrfan Khan'], ['🤰🔍🏙️', 'Kahaani', '2012 · Vidya Balan'],
+  ['💩🚗👴👩', 'Piku', '2015 · Deepika Padukone & Amitabh Bachchan'], ['🙏👫💃🥸', 'Rab Ne Bana Di Jodi', '2008 · Shah Rukh Khan'], ['🚽❤️📖', 'Toilet: Ek Prem Katha', '2017 · Akshay Kumar'],
+  ['🦸‍♂️🩸👩', 'Pad Man', '2018 · Akshay Kumar'], ['🦁👮‍♂️💥', 'Singham', '2011 · Ajay Devgn'], ['1️⃣🐅🕵️', 'Ek Tha Tiger', '2012 · Salman Khan'],
+  ['🤼‍♂️👑', 'Sultan', '2016 · Salman Khan'], ['🧠🗒️✍️📸', 'Ghajini', '2008 · Aamir Khan'], ['👽🌌📡👦', 'Koi... Mil Gaya', '2003 · Hrithik Roshan'],
+  ['❤️🤪💃', 'Dil To Pagal Hai', '1997 · Shah Rukh Khan & Madhuri Dixit'], ['🙋‍♂️🎓👮‍♂️', 'Main Hoon Na', '2004 · Shah Rukh Khan'], ['👨‍⚕️🍾😡💔', 'Kabir Singh', '2019 · Shahid Kapoor'],
+  ['👓👴🕊️🤗', 'Lage Raho Munna Bhai', '2006 · Sanjay Dutt'], ['🔥🔱🧙‍♂️', 'Brahmastra', '2022 · Ranbir Kapoor & Alia Bhatt'], ['🦁🪖🇮🇳', 'Shershaah', '2021 · Sidharth Malhotra'],
+  ['🪖🎯🇮🇳🔥', 'Uri: The Surgical Strike', '2019 · Vicky Kaushal'], ['🕵️‍♀️💍🇵🇰', 'Raazi', '2018 · Alia Bhatt'], ['👰👰🚂🔀', 'Laapataa Ladies', '2024 · Kiran Rao (director)'],
+  ['📚🔁1️⃣2️⃣❌', '12th Fail', '2023 · Vikrant Massey']
+];
+let eqCfg = store.get('eqCfg', { teams: 2, n: 15, secs: 30 });
+function eqSetup() {
+  setHostCard(null); inGame = false;
+  const draw = () => {
+    const tp = teamPicker(eqCfg.teams, draw);
+    sendAll(n => ({ card: null, view: { v: 'wait', em: '🍿', msg: `Emoji Quiz — you're on the ${TEAM_NAMES[tp.teams.findIndex(t => t.includes(n))] || ''} team` } }));
+    view(`${topBar('Bollywood Emoji Quiz', 'Setup')}
+      <div class="grid g2"><div class="card">
+        ${stepper('Teams', '', eqCfg.teams, 'nteams', 2, 4)}
+        ${stepper('Questions', `${EQ.length} movies in the deck`, eqCfg.n, 'n', 5, EQ.length)}
+        ${stepper('Seconds per question', '', eqCfg.secs, 'secs', 10, 90)}
+      </div>
+      <div class="card"><h3>📖 How to play</h3><ul class="rules">
+        <li>A Bollywood movie appears as emojis 🎬. First team to shout the right name wins the point.</li>
+        <li>Stuck? Tap <b>Hint</b> for the year and the stars — but then it's worth 1 point instead of 2.</li>
+        <li>📱 With a room open, the emojis also show on everyone's phone.</li></ul>
+        <div class="center" style="font-size:44px;margin-top:10px">❤️🏃‍♂️👰🚂 = ?</div></div></div>
+      ${tp.html}
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${tp.teams.some(t => !t.length) ? 'disabled' : ''}>🍿 Start the quiz →</button></div>`, {
+      home, ...tp.acts,
+      nteams(v) { eqCfg.teams += +v; teamsCache = makeTeams(eqCfg.teams); draw(); },
+      n(v) { eqCfg.n = Math.min(EQ.length, Math.max(5, eqCfg.n + v * 5)); draw(); },
+      secs(v) { eqCfg.secs = Math.min(90, Math.max(10, eqCfg.secs + v * 5)); draw(); },
+      start() { store.set('eqCfg', eqCfg); eqPlay(teamsCache.map(t => t.slice())); }
+    }, { roster: draw });
+  };
+  draw();
+}
+function eqPlay(teams) {
+  inGame = true; keepAwake();
+  const seen = new Set(store.get('eqSeen', []));
+  let fresh = EQ.filter(q => !seen.has(q[1]));
+  if (fresh.length < eqCfg.n) { fresh = EQ.slice(); store.set('eqSeen', []); seen.clear(); }
+  const qs = pickN(fresh, eqCfg.n);
+  const st = { i: 0, scores: teams.map(() => 0) };
+  const quit = () => { if (confirm('End the quiz?')) eqSetup(); };
+  let timer;
+  const ask = () => {
+    clearInterval(timer);
+    if (st.i >= qs.length) return end();
+    const [em, ans, hint] = qs[st.i];
+    seen.add(ans); store.set('eqSeen', [...seen]);
+    let hinted = false, revealed = false, winner = -1;
+    const end_ = Date.now() + eqCfg.secs * 1000;
+    const draw = () => {
+      const left = Math.max(0, Math.ceil((end_ - Date.now()) / 1000));
+      sendAll(() => ({ view: { v: 'info', em, big: revealed ? ans : '❓', desc: revealed ? (winner >= 0 ? `+${hinted ? 1 : 2} ${TEAM_NAMES[winner]} team!` : 'Nobody got it!') : hinted ? `Hint: ${hint}` : `Question ${st.i + 1} of ${qs.length} — shout it out!`, c: 'var(--imp)' } }));
+      view(`${topBar('Emoji Quiz', `Question ${st.i + 1} of ${qs.length}`, 'quit')}
+        <div class="reveal-wrap" style="min-height:52vh"><div class="emojiq">${em}</div>
+        ${revealed ? `<h1 style="color:var(--imp)">${esc(ans)}</h1><p>${esc(hint)}</p>${winner >= 0 ? `<div class="tag" style="background:${TEAM_COLORS[winner]};color:#fff;font-size:16px">+${hinted ? 1 : 2} ${TEAM_NAMES[winner]} team</div>` : '<p>Nobody got it 🤷</p>'}
+          <button class="btn-p btn-lg" data-a="next">${st.i + 1 >= qs.length ? 'Final scores →' : 'Next movie →'}</button>`
+        : `<div class="timer ${left <= 5 ? 'low' : ''}" id="tm" style="font-size:56px">${left}</div>
+          ${hinted ? `<p style="font-size:19px">💡 ${esc(hint)}</p>` : '<button class="btn-ghost" data-a="hint">💡 Hint (worth 1 point)</button>'}
+          <p style="margin-bottom:0">Who got it first?</p>
+          <div class="row center">${teams.map((_, t) => `<button class="btn-lg" style="background:${TEAM_COLORS[t]};color:#fff" data-a="win" data-v="${t}">${TEAM_NAMES[t]}</button>`).join('')}<button class="btn-lg" data-a="win" data-v="-1">Nobody</button></div>`}
+        </div>${teamScoreBar(teams, st.scores)}`, {
+        quit,
+        hint() { hinted = true; draw(); },
+        win(v) { clearInterval(timer); winner = +v; revealed = true; if (winner >= 0) { st.scores[winner] += hinted ? 1 : 2; ding(); } draw(); },
+        next() { st.i++; ask(); }
+      });
+    };
+    draw();
+    timer = setInterval(() => {
+      if (revealed) return clearInterval(timer);
+      const ms = end_ - Date.now(), s = Math.max(0, Math.ceil(ms / 1000)); const tm = $('#tm');
+      if (tm) { tm.textContent = s; tm.classList.toggle('low', s <= 5); }
+      if (ms <= 0) { clearInterval(timer); buzzer(); winner = -1; revealed = true; draw(); }
+    }, 250);
+  };
+  const end = () => {
+    clearInterval(timer); inGame = false;
+    const W = winnerBanner(teams, st.scores);
+    sendAll(() => ({ view: { v: 'info', em: '🏆', big: W.txt.replace('🏆 ', ''), desc: teams.map((_, t) => `${TEAM_NAMES[t]} ${st.scores[t]}`).join(' · '), c: W.c } }));
+    view(`${topBar('Final scores', 'Emoji Quiz')}<div class="banner" style="background:color-mix(in srgb,${W.c} 22%,var(--card));color:${W.c}">${W.txt}</div>
+      <div style="margin-top:14px">${teamScoreBar(teams, st.scores)}</div>
+      <div class="card" style="margin-top:14px"><h3>The movies</h3><div class="stack" style="margin-top:8px">${qs.map(q => `<div class="prow"><span style="font-size:24px">${q[0]}</span><b>${esc(q[1])}</b></div>`).join('')}</div></div>
+      <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: eqSetup });
+  };
+  ask();
 }
 
 /* ============ boot ============ */

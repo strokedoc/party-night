@@ -1,7 +1,13 @@
 # Party Night 🎉
 
-Group party games for 4–30 people, in one page: **Mafia** (with a step-by-step narrator guide), **Word Spies**,
-**Fishbowl** and **Imposter**.
+Desi party games for 2–30+ people, in one page.
+
+**Desi specials:** 🎟️ **Housie / Tambola** (tickets on phones, numbers read out loud, claims auto-checked),
+🎬 **Dumb Charades** (Bollywood movies & songs), 🎤 **Antakshari** (with challenge rounds) and
+🍿 **Bollywood Emoji Quiz**.
+
+**Party classics:** 🕵️ **Mafia** (step-by-step narrator guide), 🗝️ **Word Spies**, 🐟 **Fishbowl** and 🎭 **Imposter**,
+all with desi word packs.
 
 **Play:** https://strokedoc.github.io/party-night/
 
